@@ -1,8 +1,15 @@
 package portfolio.card;
 
+import static portfolio.css.Keyword.DEFAULT;
+import static portfolio.css.Keyword.GRAB;
+import static portfolio.css.Keyword.GRABBING;
+
 import org.teavm.jso.dom.events.EventListener;
 import org.teavm.jso.dom.events.EventTarget;
+import portfolio.css.Properties;
+import portfolio.css.Value;
 import portfolio.math.Vec3;
+import portfolio.web.Browser;
 import portfolio.web.El;
 import portfolio.web.Pointer;
 import portfolio.web.Rect;
@@ -46,7 +53,7 @@ final class Hand {
         listen("pointerleave", event -> {
             seenBefore = false;
             if (!holding) {
-                cursor("default");
+                cursor(DEFAULT);
             }
         });
     }
@@ -55,8 +62,8 @@ final class Hand {
         ((EventTarget) canvas).addEventListener(event, listener);
     }
 
-    private void cursor(String cursor) {
-        canvas.style().setProperty("cursor", cursor);
+    private void cursor(Value cursor) {
+        Browser.style(canvas, Properties.cursor(cursor));
     }
 
     private void down(Pointer event) {
@@ -69,7 +76,7 @@ final class Hand {
         paneZ = hit.z;
         target.set(hit);
         suspension.card.toLocal(hit, held);
-        cursor("grabbing");
+        cursor(GRABBING);
         canvas.setAttribute("data-state", "dragging");
     }
 
@@ -83,7 +90,7 @@ final class Hand {
             target.set(clamp(point.x, 4.5), Math.max(-3.5, Math.min(5, point.y)), point.z);
             return;
         }
-        cursor(over ? "grab" : "default");
+        cursor(over ? GRAB : DEFAULT);
         if (over && seenBefore && !reducedMotion[0] && !event.type().equals("touch")) {
             double seconds = Math.max((event.time() - lastTime) / 1000, .016);
             force.set(clamp((point.x - lastPoint.x) / seconds, 12) * .008,
@@ -114,7 +121,7 @@ final class Hand {
         if (canvas.hasPointerCapture(pointer)) {
             canvas.releasePointerCapture(pointer);
         }
-        cursor("grab");
+        cursor(GRAB);
         canvas.setAttribute("data-state", "live");
     }
 

@@ -7,6 +7,8 @@ import org.teavm.jso.core.JSArrayReader;
 import org.teavm.jso.dom.css.CSSStyleDeclaration;
 import org.teavm.jso.dom.events.EventTarget;
 import org.teavm.jso.dom.types.DOMTokenList;
+import portfolio.css.Selector;
+import portfolio.html.Node;
 
 /** An element of the page. Covers what TeaVM's own HTMLElement leaves out. */
 public interface El extends EventTarget {
@@ -19,11 +21,17 @@ public interface El extends EventTarget {
     @JSMethod("getBoundingClientRect")
     Rect rect();
 
-    @JSMethod("querySelector")
-    El find(String selector);
+    default El find(Selector selector) {
+        return querySelector(selector.toString());
+    }
 
-    @JSMethod("querySelectorAll")
-    JSArrayReader<El> findAll(String selector);
+    default JSArrayReader<El> findAll(Selector selector) {
+        return querySelectorAll(selector.toString());
+    }
+
+    El querySelector(String selector);
+
+    JSArrayReader<El> querySelectorAll(String selector);
 
     void setAttribute(String name, String value);
 
@@ -31,12 +39,16 @@ public interface El extends EventTarget {
 
     String getAttribute(String name);
 
-    @JSProperty("innerHTML")
-    void html(String html);
-
-    /** Adds HTML next to or inside the element, at a place such as "beforeend". */
     @JSMethod("insertAdjacentHTML")
     void insertHtml(String place, String html);
+
+    default void addInside(Node node) {
+        insertHtml("beforeend", node.toString());
+    }
+
+    default void addAfter(Node node) {
+        insertHtml("afterend", node.toString());
+    }
 
     void remove();
 

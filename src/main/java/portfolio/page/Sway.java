@@ -1,6 +1,11 @@
 package portfolio.page;
 
+import static portfolio.css.Properties.transform;
+import static portfolio.css.Values.deg;
+import static portfolio.css.Values.rotate;
+
 import org.teavm.jso.browser.Window;
+import portfolio.css.Screen;
 import portfolio.web.Browser;
 import portfolio.web.El;
 import portfolio.web.MediaQuery;
@@ -19,7 +24,7 @@ final class Sway {
     private static final double MAX_SPEED = 40;
 
     private final El image;
-    private final MediaQuery reducedMotion = Browser.media("(prefers-reduced-motion: reduce)");
+    private final MediaQuery reducedMotion = Browser.media(Screen.calm());
     private double angle;
     private double speed;
     private double lastScroll = Window.current().getScrollY();
@@ -72,6 +77,6 @@ final class Sway {
 
     private void draw() {
         double degrees = reducedMotion.matches() ? 0 : Math.round(angle * 1000) / 1000.0;
-        image.style().setProperty("transform", "rotate(" + degrees + "deg)");
+        Browser.style(image, transform(rotate(deg(degrees))));
     }
 }

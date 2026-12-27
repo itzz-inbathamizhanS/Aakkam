@@ -1,5 +1,7 @@
 package portfolio.card;
 
+import static portfolio.css.Values.rgb;
+
 import org.teavm.jso.browser.Window;
 import org.teavm.jso.canvas.CanvasRenderingContext2D;
 import org.teavm.jso.dom.html.HTMLCanvasElement;
@@ -40,8 +42,9 @@ final class Wear {
                 continue;
             }
             double radius = .3 + random() * 2.1;
-            String color = random() > .55 ? "70,66,53" : "255,255,246";
-            pen.setFillStyle("rgba(" + color + "," + (.12 + random() * .38) + ")");
+            boolean dark = random() > .55;
+            double strength = .12 + random() * .38;
+            pen.setFillStyle((dark ? rgb(70, 66, 53, strength) : rgb(255, 255, 246, strength)).toString());
             pen.beginPath();
             double across = radius * (.45 + random());
             pen.ellipse(x, y, radius, across, random() * Math.PI, 0, Math.PI * 2);
@@ -53,7 +56,7 @@ final class Wear {
         for (int i = 0; i < 28; i++) {
             double x = random() > .5 ? 25 + random() * 45 : 954 + random() * 40;
             double y = 250 + random() * 1220;
-            pen.setStrokeStyle("rgba(240,242,230," + (.1 + random() * .2) + ")");
+            pen.setStrokeStyle(rgb(240, 242, 230, .1 + random() * .2).toString());
             pen.setLineWidth(.35 + random() * .55);
             pen.beginPath();
             pen.moveTo(x, y);

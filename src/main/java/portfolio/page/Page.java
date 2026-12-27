@@ -1,5 +1,23 @@
 package portfolio.page;
 
+import static portfolio.css.Keyword.*;
+import static portfolio.css.Length.ZERO;
+import static portfolio.css.PageKeyword.*;
+import static portfolio.css.Properties.*;
+import static portfolio.css.Rule.*;
+import static portfolio.css.Screen.atLeast;
+import static portfolio.css.Selector.*;
+import static portfolio.css.Values.*;
+import static portfolio.html.Attributes.*;
+import static portfolio.html.Html.*;
+import static portfolio.page.Theme.*;
+
+import java.util.List;
+import java.util.stream.Stream;
+import portfolio.css.Rule;
+import portfolio.html.Html;
+import portfolio.html.Node;
+
 /** The whole page: the head, the shared styles and every section in order. */
 public final class Page {
     private static final String TITLE = "Inbathamizhan S";
@@ -10,89 +28,67 @@ public final class Page {
     }
 
     // Kyoto is used only when its files are present; Besley is the free typeface.
-    static final String CSS = """
-            :root {
-                font-family: Kyoto, Besley, Georgia, serif;
-                font-weight: 500;
-                color: #080808;
-                background: #fafafa;
-                font-synthesis: none;
-                --ease-out: cubic-bezier(.23, 1, .32, 1);
-                --page-gutter: clamp(32px, 8vw, 128px);
-                --name-size: 13.75vw;
-            }
-            * { box-sizing: border-box; }
-            body { margin: 0; }
-            h1, h2, p { margin: 0; font-weight: 500; }
-            a { color: inherit; text-decoration: none; }
-            button { font: inherit; }
-            ::selection { background: var(--selection, #dcd1ff); }
-            a:focus-visible { outline: 2px solid #7950ef; outline-offset: 8px; }
-            html { scroll-behavior: auto; }
-            .skip {
-                position: fixed;
-                top: 16px;
-                left: 16px;
-                z-index: 10;
-                padding: 12px;
-                background: white;
-                transform: translateY(-200%);
-            }
-            .skip:focus { transform: none; }
-            """;
+    static List<Rule> styles() {
+        return List.of(
+                rule(root(),
+                        fontFamily(named("Kyoto"), named("Besley"), named("Georgia"), SERIF),
+                        fontWeight(500),
+                        color(hex(0x080808)),
+                        background(hex(0xfafafa)),
+                        fontSynthesis(NONE),
+                        EASE_OUT.is(bezier(.23, 1, .32, 1)),
+                        PAGE_GUTTER.is(clamp(px(32), vw(8), px(128))),
+                        NAME_SIZE.is(vw(13.75))),
+                rule(everything(), boxSizing(BORDER_BOX)),
+                rule(tag("body"), margin(ZERO)),
+                rule(any(tag("h1"), tag("h2"), tag("p")), margin(ZERO), fontWeight(500)),
+                rule(tag("a"), color(INHERIT), textDecoration(NONE)),
+                rule(tag("button"), font(INHERIT)),
+                rule(selection(), background(SELECTION.or(hex(0xdcd1ff)))),
+                rule(tag("a").focusVisible(), outline(px(2), SOLID, hex(0x7950ef)), outlineOffset(px(8))),
+                rule(tag("html"), scrollBehavior(AUTO)),
+                rule(cls("skip"),
+                        position(FIXED),
+                        top(px(16)),
+                        left(px(16)),
+                        zIndex(10),
+                        padding(px(12)),
+                        background(WHITE),
+                        transform(translateY(percent(-200)))),
+                rule(cls("skip").focus(), transform(NONE)));
+    }
 
     /**
-     * @param fontLinks  link tags that ask for the first fonts early
+     * @param fontLinks  links that ask for the first fonts early
      * @param fontStyles font faces, and anything that depends on which fonts there are
      */
-    public static String html(String fontLinks, String fontStyles) {
-        return """
-                <!doctype html>
-                <html lang="en" data-theme="light">
-                <head>
-                <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <meta name="text-scale" content="scale">
-                <title>${title}</title>
-                <meta name="description" content="${description}">
-                <meta property="og:type" content="website">
-                <meta property="og:title" content="${title}">
-                <meta property="og:description" content="${description}">
-                <link rel="icon" href="data:,">
-                ${fontLinks}
-                <link rel="preload" as="image" href="assets/badge-still.webp" media="(min-width: 701px)" fetchpriority="high">
-                <style>
-                ${styles}
-                </style>
-                <script src="portfolio.js" defer onload="main()"></script>
-                </head>
-                <body>
-                <a class="skip" href="#work">Skip to work</a>
-                <main>
-                ${main}
-                </main>
-                ${footer}
-                ${about}
-                </body>
-                </html>
-                """
-                .replace("${title}", text(TITLE))
-                .replace("${description}", text(DESCRIPTION))
-                .replace("${fontLinks}", fontLinks)
-                .replace("${styles}", styles(fontStyles))
-                .replace("${main}", String.join("\n", Hero.html(), Work.html(), Pinboard.html()))
-                .replace("${footer}", Footer.html())
-                .replace("${about}", About.html());
+    public static String document(Node fontLinks, List<Rule> fontStyles) {
+        return Html.document(html(lang("en"), data("theme", "light"),
+                head(
+                        charset("utf-8"),
+                        viewport(),
+                        meta("text-scale", "scale"),
+                        title(text(TITLE)),
+                        meta("description", DESCRIPTION),
+                        openGraph("type", "website"),
+                        openGraph("title", TITLE),
+                        openGraph("description", DESCRIPTION),
+                        link(rel("icon"), href("data:,")),
+                        fontLinks,
+                        link(rel("preload"), as("image"), href("assets/badge-still.webp"),
+                                media(atLeast(701)), fetchPriority("high")),
+                        styleSheet(styles(fontStyles)),
+                        script(src("portfolio.js"), defer(), onLoad("main"))),
+                body(
+                        a(className("skip"), href("#work"), text("Skip to work")),
+                        main(Hero.html(), Work.html(), Pinboard.html()),
+                        Footer.html(),
+                        About.html())));
     }
 
-    private static String styles(String fontStyles) {
-        String all = String.join("\n", CSS, fontStyles, Hero.CSS, Work.CSS, Pinboard.CSS, Footer.CSS, About.CSS);
-        // Comments and indentation are for the source, not for visitors.
-        return all.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("\\s*\\n\\s*", "\n").strip();
-    }
-
-    /** Makes plain words safe to put in HTML. */
-    static String text(String words) {
-        return words.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    private static Stream<Rule> styles(List<Rule> fontStyles) {
+        return Stream.of(styles(), fontStyles, Hero.styles(), Work.styles(), Pinboard.styles(), Lightbox.styles(),
+                        Footer.styles(), About.styles())
+                .flatMap(List::stream);
     }
 }

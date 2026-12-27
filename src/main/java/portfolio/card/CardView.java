@@ -1,16 +1,20 @@
 package portfolio.card;
 
+import static portfolio.css.Selector.cls;
+import static portfolio.css.Selector.tag;
+
 import org.teavm.jso.browser.Window;
 import org.teavm.jso.dom.events.EventTarget;
 import org.teavm.jso.dom.html.HTMLImageElement;
+import portfolio.css.Screen;
 import portfolio.web.Browser;
 import portfolio.web.El;
 import portfolio.web.MediaQuery;
 
 /** Swaps the still picture of the card for the 3D one, once the page has settled. */
 public final class CardView {
-    private final El canvas = Browser.find(".badge canvas");
-    private final El still = Browser.find(".still");
+    private final El canvas = Browser.find(cls("badge").then(tag("canvas")));
+    private final El still = Browser.find(cls("still"));
     private CardScene scene;
     private boolean started;
 
@@ -20,7 +24,7 @@ public final class CardView {
     public static void start() {
         CardView view = new CardView();
         // Phones have a card of their own, so nothing is loaded for this one there.
-        MediaQuery large = Browser.media("(min-width: 701px)");
+        MediaQuery large = Browser.media(Screen.atLeast(701));
         large.addEventListener("change", event -> view.startIf(large));
         if (Browser.pageLoaded()) {
             view.startIf(large);

@@ -1,12 +1,28 @@
 package portfolio.page;
 
+import static portfolio.css.Keyword.*;
+import static portfolio.css.Length.ZERO;
+import static portfolio.css.PageKeyword.*;
+import static portfolio.css.Properties.*;
+import static portfolio.css.Property.*;
+import static portfolio.css.Rule.*;
+import static portfolio.css.Screen.*;
+import static portfolio.css.Selector.*;
+import static portfolio.css.Values.*;
+import static portfolio.html.Attributes.*;
+import static portfolio.html.Html.*;
+import static portfolio.page.Theme.*;
+
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.stream.Collectors;
+import java.util.List;
 import org.teavm.jso.browser.Window;
 import org.teavm.jso.core.JSArrayReader;
 import org.teavm.jso.dom.events.EventListener;
+import portfolio.content.Profile.Job;
 import portfolio.content.Profile;
+import portfolio.css.Rule;
+import portfolio.html.Node;
 import portfolio.web.Browser;
 import portfolio.web.El;
 import portfolio.web.Pointer;
@@ -18,150 +34,8 @@ import portfolio.web.Pointer;
 public final class About {
     private static final int NO_POINTER = -1;
 
-    static final String CSS = """
-            /* overflow: clip, not hidden. Opening moves the focus inside, and hidden
-               content can still be scrolled to reach it. */
-            .about {
-                --ease-drawer: cubic-bezier(.32, .72, 0, 1);
-                position: fixed;
-                inset: 0;
-                width: 100vw;
-                height: 100dvh;
-                max-width: none;
-                max-height: none;
-                margin: 0;
-                padding: 0;
-                border: 0;
-                overflow: clip;
-                background-color: rgb(0 0 0 / 0);
-                transition: background-color .4s ease;
-
-                &.shown { background-color: rgb(0 0 0 / .12); }
-                &::backdrop { background: none; }
-                /* The three parts spread over the full height, so the last list sits at
-                   the bottom; on short screens they stack and scroll. */
-                .panel {
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                    bottom: 0;
-                    display: flex;
-                    flex-direction: column;
-                    width: min(520px, 100vw);
-                    padding: clamp(32px, 5vh, 56px) 56px;
-                    overflow-y: auto;
-                    overscroll-behavior: contain;
-                    background: #fff;
-                    font-weight: 400;
-                    transform: translateX(-100%);
-                    transition: transform .45s var(--ease-out);
-                }
-                &.shown .panel { transform: none; }
-                .body {
-                    flex: 1;
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: space-between;
-                    gap: clamp(24px, 4vh, 40px);
-                }
-                .grab { display: none; }
-                header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 32px; }
-                h2 { font-size: 48px; font-weight: 400; line-height: 1.1; letter-spacing: -.02em; }
-                .close {
-                    display: grid;
-                    place-items: center;
-                    width: 40px;
-                    height: 40px;
-                    margin: 2px -8px 0 0;
-                    padding: 0;
-                    border: 0;
-                    border-radius: 999px;
-                    background: none;
-                    color: #080808;
-                    cursor: pointer;
-                    transition: background .15s ease;
-                }
-                .close:hover { background: #f2f1f4; }
-                .close:focus-visible { outline: 2px solid #7950ef; outline-offset: 2px; }
-                .bio p { font-size: 16px; line-height: 1.6; color: #5b5864; text-wrap: pretty; }
-                .bio p + p { margin-top: 16px; }
-                h3 { font-size: 16px; font-weight: 500; margin: 0 0 4px; }
-                .experience { list-style: none; margin: 0; padding: 0; }
-                .experience li {
-                    display: grid;
-                    grid-template-columns: 136px 1fr;
-                    gap: 2px 16px;
-                    padding: 14px 0;
-                    border-bottom: 1px solid #eceaf0;
-                    font-size: 15px;
-                    line-height: 1.4;
-                }
-                .years { grid-row: 1 / 3; color: #77747f; font-variant-numeric: tabular-nums; }
-                .company { color: #080808; }
-                .role { grid-column: 2; color: #77747f; }
-                .certifications li { display: block; }
-
-                /* Phones: a bottom sheet with a quick start and a long, soft landing,
-                   for opening, closing and settling after a drag. */
-                @media (max-width: 700px) {
-                    & { transition: background-color 500ms var(--ease-drawer); }
-                    &.shown { background-color: rgb(0 0 0 / .18); }
-                    .panel {
-                        top: auto;
-                        right: 0;
-                        width: auto;
-                        max-height: calc(100dvh - 48px);
-                        padding: 0;
-                        overflow: visible;
-                        border-radius: 16px 16px 0 0;
-                        box-shadow: 0 -8px 32px rgb(0 0 0 / .08);
-                        transform: translateY(100%);
-                        transition: transform 500ms var(--ease-drawer);
-                        will-change: transform;
-                    }
-                    /* White below the sheet, so pulling it up never shows a gap. */
-                    .panel::after {
-                        content: '';
-                        position: absolute;
-                        top: 100%;
-                        left: 0;
-                        right: 0;
-                        height: 120px;
-                        background: #fff;
-                    }
-                    &.shown .panel { transform: translateY(0); }
-                    .drag { touch-action: none; user-select: none; -webkit-user-select: none; }
-                    .grab { display: grid; place-items: center; height: 28px; }
-                    .grab span { width: 36px; height: 5px; border-radius: 999px; background: #dcdae0; }
-                    header { align-items: center; margin-bottom: 0; padding: 0 24px 16px; }
-                    h2 { font-size: 38px; }
-                    .close { margin: 0 -8px 0 0; }
-                    .body {
-                        flex: 1 1 auto;
-                        min-height: 0;
-                        justify-content: flex-start;
-                        gap: 28px;
-                        padding: 0 24px max(32px, env(safe-area-inset-bottom));
-                        overflow-y: auto;
-                        overscroll-behavior: contain;
-                    }
-                    .experience li { grid-template-columns: 112px 1fr; gap: 2px 12px; font-size: 14px; }
-                }
-                @media (prefers-reduced-motion: reduce) {
-                    &, .panel { transition: none; }
-                }
-                /* Reduced motion on phones: the sheet fades in where it is. */
-                @media (max-width: 700px) and (prefers-reduced-motion: reduce) {
-                    & { transition: background-color 200ms ease; }
-                    .panel { opacity: 0; transition: opacity 200ms ease; }
-                    .panel, &.shown .panel { transform: none; }
-                    &.shown .panel { opacity: 1; }
-                }
-            }
-            """;
-
-    private final El dialog = Browser.find(".about");
-    private final El panel = dialog.find(".panel");
+    private final El dialog = Browser.find(cls("about"));
+    private final El panel = dialog.find(cls("panel"));
     private boolean open;
     private int closing;
 
@@ -177,46 +51,181 @@ public final class About {
     private About() {
     }
 
-    static String html() {
-        String jobs = Profile.EXPERIENCE.stream().map(job -> """
-                <li>
-                <span class="years">%s</span>
-                <span class="company">%s</span>
-                <span class="role">%s</span>
-                </li>""".formatted(Page.text(job.years()), Page.text(job.company()), Page.text(job.role())))
-                .collect(Collectors.joining("\n"));
-        String certifications = Profile.CERTIFICATIONS.stream()
-                .map(name -> "<li>" + Page.text(name) + "</li>")
-                .collect(Collectors.joining("\n"));
-        return """
-                <dialog class="about" aria-labelledby="about-title">
-                <div class="panel">
-                <div class="drag">
-                <div class="grab" aria-hidden="true"><span></span></div>
-                <header>
-                <h2 id="about-title">About</h2>
-                <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-                </header>
-                </div>
-                <div class="body">
-                <div class="bio">
-                <p>I am Inbathamizhan S, a 3rd-year B.Tech CSE student at KARE, Madurai. I build security tools, most of them with my team, Iravora Void.</p>
-                </div>
-                <section aria-labelledby="experience-title">
-                <h3 id="experience-title">Experience</h3>
-                <ol class="experience">
-                %s
-                </ol>
-                </section>
-                <section aria-labelledby="certifications-title">
-                <h3 id="certifications-title">Certifications</h3>
-                <ul class="experience certifications">
-                %s
-                </ul>
-                </section>
-                </div>
-                </div>
-                </dialog>""".formatted(jobs, certifications);
+    static List<Rule> styles() {
+        return List.of(
+                // overflow: clip, not hidden. Opening moves the focus inside, and hidden content can
+                // still be scrolled to reach it.
+                rule(cls("about"),
+                        EASE_DRAWER.is(bezier(.32, .72, 0, 1)),
+                        position(FIXED),
+                        inset(ZERO),
+                        width(vw(100)),
+                        height(dvh(100)),
+                        maxWidth(NONE),
+                        maxHeight(NONE),
+                        margin(ZERO),
+                        padding(ZERO),
+                        border(ZERO),
+                        overflow(CLIP),
+                        backgroundColor(rgb(0, 0, 0, 0)),
+                        transition(change(BACKGROUND_COLOR, ms(400), EASE)),
+                        rule(self().and(cls("shown")), backgroundColor(rgb(0, 0, 0, .12))),
+                        rule(self().backdrop(), background(NONE)),
+                        // The three parts spread over the full height, so the last list sits at the bottom; on
+                        // short screens they stack and scroll.
+                        rule(cls("panel"),
+                                position(ABSOLUTE),
+                                top(ZERO),
+                                left(ZERO),
+                                bottom(ZERO),
+                                display(FLEX),
+                                flexDirection(COLUMN),
+                                width(min(px(520), vw(100))),
+                                padding(clamp(px(32), vh(5), px(56)), px(56)),
+                                overflowY(AUTO),
+                                overscrollBehavior(CONTAIN),
+                                background(hex(0xffffff)),
+                                fontWeight(400),
+                                transform(translateX(percent(-100))),
+                                transition(change(TRANSFORM, ms(450), EASE_OUT))),
+                        rule(self().and(cls("shown")).then(cls("panel")), transform(NONE)),
+                        rule(cls("body"),
+                                flex(1),
+                                display(FLEX),
+                                flexDirection(COLUMN),
+                                justifyContent(SPACE_BETWEEN),
+                                gap(clamp(px(24), vh(4), px(40)))),
+                        rule(cls("grab"), display(NONE)),
+                        rule(tag("header"),
+                                display(FLEX),
+                                alignItems(FLEX_START),
+                                justifyContent(SPACE_BETWEEN),
+                                marginBottom(px(32))),
+                        rule(tag("h2"), fontSize(px(48)), fontWeight(400), lineHeight(1.1), letterSpacing(em(-.02))),
+                        rule(cls("close"),
+                                display(GRID),
+                                placeItems(CENTER),
+                                width(px(40)),
+                                height(px(40)),
+                                margin(px(2), px(-8), ZERO, ZERO),
+                                padding(ZERO),
+                                border(ZERO),
+                                borderRadius(px(999)),
+                                background(NONE),
+                                color(hex(0x080808)),
+                                cursor(POINTER),
+                                transition(change(BACKGROUND, ms(150), EASE))),
+                        rule(cls("close").hover(), background(hex(0xf2f1f4))),
+                        rule(cls("close").focusVisible(), outline(px(2), SOLID, hex(0x7950ef)), outlineOffset(px(2))),
+                        rule(cls("bio").then(tag("p")),
+                                fontSize(px(16)),
+                                lineHeight(1.6),
+                                color(hex(0x5b5864)),
+                                textWrap(PRETTY)),
+                        rule(cls("bio").then(tag("p")).next(tag("p")), marginTop(px(16))),
+                        rule(tag("h3"), fontSize(px(16)), fontWeight(500), margin(ZERO, ZERO, px(4))),
+                        rule(cls("experience"), listStyle(NONE), margin(ZERO), padding(ZERO)),
+                        rule(cls("experience").then(tag("li")),
+                                display(GRID),
+                                gridTemplateColumns(px(136), fr(1)),
+                                gap(px(2), px(16)),
+                                padding(px(14), ZERO),
+                                borderBottom(px(1), SOLID, hex(0xeceaf0)),
+                                fontSize(px(15)),
+                                lineHeight(1.4)),
+                        rule(cls("years"), gridRow(1, 3), color(hex(0x77747f)), fontVariantNumeric(TABULAR_NUMS)),
+                        rule(cls("company"), color(hex(0x080808))),
+                        rule(cls("role"), gridColumn(2), color(hex(0x77747f))),
+                        rule(cls("certifications").then(tag("li")), display(BLOCK)),
+                        // Phones: a bottom sheet with a quick start and a long, soft landing, for opening,
+                        // closing and settling after a drag.
+                        media(phone(),
+                                rule(self(), transition(change(BACKGROUND_COLOR, ms(500), EASE_DRAWER))),
+                                rule(self().and(cls("shown")), backgroundColor(rgb(0, 0, 0, .18))),
+                                rule(cls("panel"),
+                                        top(AUTO),
+                                        right(ZERO),
+                                        width(AUTO),
+                                        maxHeight(dvh(100).minus(px(48))),
+                                        padding(ZERO),
+                                        overflow(VISIBLE),
+                                        borderRadius(px(16), px(16), ZERO, ZERO),
+                                        boxShadow(shadow(ZERO, px(-8), px(32), rgb(0, 0, 0, .08))),
+                                        transform(translateY(percent(100))),
+                                        transition(change(TRANSFORM, ms(500), EASE_DRAWER)),
+                                        willChange(TRANSFORM)),
+                                // White below the sheet, so pulling it up never shows a gap.
+                                rule(cls("panel").after(),
+                                        content(""),
+                                        position(ABSOLUTE),
+                                        top(percent(100)),
+                                        left(ZERO),
+                                        right(ZERO),
+                                        height(px(120)),
+                                        background(hex(0xffffff))),
+                                rule(self().and(cls("shown")).then(cls("panel")), transform(translateY(ZERO))),
+                                rule(cls("drag"), touchAction(NONE), userSelect(NONE), webkitUserSelect(NONE)),
+                                rule(cls("grab"), display(GRID), placeItems(CENTER), height(px(28))),
+                                rule(cls("grab").then(tag("span")),
+                                        width(px(36)),
+                                        height(px(5)),
+                                        borderRadius(px(999)),
+                                        background(hex(0xdcdae0))),
+                                rule(tag("header"),
+                                        alignItems(CENTER),
+                                        marginBottom(ZERO),
+                                        padding(ZERO, px(24), px(16))),
+                                rule(tag("h2"), fontSize(px(38))),
+                                rule(cls("close"), margin(ZERO, px(-8), ZERO, ZERO)),
+                                rule(cls("body"),
+                                        flex(1, 1, AUTO),
+                                        minHeight(ZERO),
+                                        justifyContent(FLEX_START),
+                                        gap(px(28)),
+                                        padding(ZERO, px(24), max(px(32), safeAreaBottom())),
+                                        overflowY(AUTO),
+                                        overscrollBehavior(CONTAIN)),
+                                rule(cls("experience").then(tag("li")),
+                                        gridTemplateColumns(px(112), fr(1)),
+                                        gap(px(2), px(12)),
+                                        fontSize(px(14)))),
+                        media(calm(),
+                                rule(any(self(), cls("panel")), transition(NONE))),
+                        // Reduced motion on phones: the sheet fades in where it is.
+                        media(phone().and(calm()),
+                                rule(self(), transition(change(BACKGROUND_COLOR, ms(200), EASE))),
+                                rule(cls("panel"), opacity(0), transition(change(OPACITY, ms(200), EASE))),
+                                rule(any(cls("panel"), self().and(cls("shown")).then(cls("panel"))), transform(NONE)),
+                                rule(self().and(cls("shown")).then(cls("panel")), opacity(1)))));
+    }
+
+    static Node html() {
+        return dialog(className("about"), ariaLabelledBy("about-title"),
+                div(className("panel"),
+                        div(className("drag"),
+                                div(className("grab"), ariaHidden(true), span()),
+                                header(
+                                        h2(id("about-title"), text("About")),
+                                        button(type("button"), className("close"), ariaLabel("Close"),
+                                                Icon.cross(24, 1.5)))),
+                        div(className("body"),
+                                div(className("bio"),
+                                        p(text("I am Inbathamizhan S, a 3rd-year B.Tech CSE student at KARE, Madurai. "
+                                                + "I build security tools, most of them with my team, Iravora Void."))),
+                                section(ariaLabelledBy("experience-title"),
+                                        h3(id("experience-title"), text("Experience")),
+                                        ol(className("experience"), group(Profile.EXPERIENCE.stream().map(About::job)))),
+                                section(ariaLabelledBy("certifications-title"),
+                                        h3(id("certifications-title"), text("Certifications")),
+                                        ul(className("experience certifications"),
+                                                group(Profile.CERTIFICATIONS.stream().map(name -> li(text(name)))))))));
+    }
+
+    private static Node job(Job job) {
+        return li(
+                span(className("years"), text(job.years())),
+                span(className("company"), text(job.company())),
+                span(className("role"), text(job.role())));
     }
 
     public static void start() {
@@ -224,7 +233,7 @@ public final class About {
     }
 
     private void listen() {
-        JSArrayReader<El> buttons = Browser.find(".hero").findAll(".more");
+        JSArrayReader<El> buttons = Browser.find(cls("hero")).findAll(cls("more"));
         for (int i = 0; i < buttons.getLength(); i++) {
             buttons.get(i).addEventListener("click", e -> open());
         }
@@ -243,12 +252,12 @@ public final class About {
             }
         });
 
-        El closeButton = dialog.find(".close");
+        El closeButton = dialog.find(cls("close"));
         closeButton.addEventListener("click", e -> close());
         // Pressing the button must not start a drag.
         closeButton.addEventListener("pointerdown", e -> e.stopPropagation());
 
-        El handle = dialog.find(".drag");
+        El handle = dialog.find(cls("drag"));
         handle.addEventListener("pointerdown", (EventListener<Pointer>) e -> grab(handle, e));
         handle.addEventListener("pointermove", (EventListener<Pointer>) this::drag);
         handle.addEventListener("pointerup", (EventListener<Pointer>) this::release);
@@ -261,7 +270,7 @@ public final class About {
         }
         open = true;
         dialog.showModal();
-        Browser.find("html").style().setProperty("overflow", "hidden");
+        Browser.style(Browser.find(root()), overflow(HIDDEN));
         // Makes the browser settle the closed position, so there is one to slide from.
         panel.rect();
         Window.requestAnimationFrame(time -> Browser.show(dialog, "shown", open));
@@ -288,7 +297,7 @@ public final class About {
         }
         Window.clearTimeout(closing);
         dialog.close();
-        Browser.find("html").style().removeProperty("overflow");
+        Browser.clear(Browser.find(root()), OVERFLOW);
     }
 
     private void grab(El handle, Pointer e) {
@@ -301,8 +310,8 @@ public final class About {
         samples.clear();
         samples.add(new Sample(e.y(), e.time()));
         handle.setPointerCapture(pointer);
-        panel.style().setProperty("transition", "none");
-        dialog.style().setProperty("transition", "none");
+        Browser.style(panel, transition(NONE));
+        Browser.style(dialog, transition(NONE));
     }
 
     /** The sheet follows the finger down, and resists more and more when pulled up. */
@@ -317,8 +326,8 @@ public final class About {
         double distance = e.y() - startY;
         offset = distance >= 0 ? distance : -6 * Math.sqrt(-distance);
         double shade = .18 * (1 - Math.max(offset, 0) / panel.offsetHeight());
-        panel.style().setProperty("transform", "translateY(" + offset + "px)");
-        dialog.style().setProperty("background-color", "rgb(0 0 0 / " + Math.round(shade * 1000) / 1000.0 + ")");
+        Browser.style(panel, transform(translateY(px(offset))));
+        Browser.style(dialog, backgroundColor(rgb(0, 0, 0, Math.round(shade * 1000) / 1000.0)));
     }
 
     /**
@@ -331,10 +340,8 @@ public final class About {
             return;
         }
         pointer = NO_POINTER;
-        panel.style().removeProperty("transition");
-        panel.style().removeProperty("transform");
-        dialog.style().removeProperty("transition");
-        dialog.style().removeProperty("background-color");
+        Browser.clear(panel, TRANSITION, TRANSFORM);
+        Browser.clear(dialog, TRANSITION, BACKGROUND_COLOR);
         if (offset > panel.offsetHeight() / 4.0 || (offset > 0 && flickSpeed(e.time()) > .4)) {
             close();
         }

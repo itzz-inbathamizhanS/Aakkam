@@ -12,6 +12,8 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.teavm.jso.core.JSArrayReader;
 import org.teavm.jso.dom.css.CSSStyleDeclaration;
+import portfolio.css.Declaration;
+import portfolio.css.Property;
 import portfolio.web.El;
 import portfolio.web.Motion;
 
@@ -36,10 +38,13 @@ class BoardMotionTest {
         CSSStyleDeclaration showing = fake(CSSStyleDeclaration.class, (self, method, args) ->
                 written.getOrDefault(args[0], running[0] ? FLYING.get(args[0]) : "none"));
 
-        String[] held = LightboxMotion.freeze(element, showing, "transform", "box-shadow");
+        Declaration[] held =
+                LightboxMotion.freeze(element, showing, Property.TRANSFORM, Property.BOX_SHADOW);
 
         assertFalse(running[0]);
-        assertArrayEquals(new String[] {FLYING.get("transform"), FLYING.get("box-shadow")}, held);
+        assertArrayEquals(new Declaration[] {
+            new Declaration("transform", FLYING.get("transform")),
+            new Declaration("box-shadow", FLYING.get("box-shadow"))}, held);
         assertEquals(FLYING, written);
         assertEquals(FLYING.get("transform"), showing.getPropertyValue("transform"));
     }

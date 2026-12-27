@@ -5,6 +5,7 @@ import java.util.List;
 import org.teavm.jso.browser.Window;
 import org.teavm.jso.dom.html.HTMLCanvasElement;
 import org.teavm.jso.dom.html.HTMLImageElement;
+import portfolio.css.Screen;
 import portfolio.math.Quat;
 import portfolio.math.Vec3;
 import portfolio.web.Browser;
@@ -70,13 +71,13 @@ final class CardScene {
             paths.add(new StrapPath(strap));
         }
         build();
-        MediaQuery calm = Browser.media("(prefers-reduced-motion: reduce)");
+        MediaQuery calm = Browser.media(Screen.calm());
         reducedMotion[0] = calm.matches();
         calm.addEventListener("change", event -> reducedMotion[0] = calm.matches());
         hand = new Hand(canvas, suspension, camera, reducedMotion);
         Browser.watchSize(canvas, this::resize);
         resize();
-        Browser.watchVisibility(canvas, "0px", visible -> {
+        Browser.watchVisibility(canvas, 0, visible -> {
             inView = visible;
             wakeOrRest();
         });

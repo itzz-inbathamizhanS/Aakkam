@@ -1,37 +1,44 @@
 package portfolio.web;
 
+import static portfolio.css.Values.px;
+import static portfolio.css.Values.series;
+
 import org.teavm.jso.JSClass;
 import org.teavm.jso.JSObject;
 import org.teavm.jso.JSProperty;
 import org.teavm.jso.JSTopLevel;
 import org.teavm.jso.browser.Window;
 import org.teavm.jso.core.JSArrayReader;
+import org.teavm.jso.core.JSObjects;
 import org.teavm.jso.dom.css.CSSStyleDeclaration;
-import org.teavm.jso.json.JSON;
+import portfolio.css.Declaration;
+import portfolio.css.Property;
+import portfolio.css.Screen;
+import portfolio.css.Selector;
 
 /** Shortcuts to the browser. */
 public final class Browser {
     private Browser() {
     }
 
-    public static El find(String selector) {
-        return Window.current().getDocument().querySelector(selector).cast();
+    public static El find(Selector selector) {
+        return Window.current().getDocument().querySelector(selector.toString()).cast();
     }
 
-    public static MediaQuery media(String query) {
-        return Globals.matchMedia(query);
+    public static MediaQuery media(Screen screen) {
+        return Globals.matchMedia(screen.toString());
     }
 
-    public static boolean matches(String query) {
-        return media(query).matches();
+    public static boolean matches(Screen screen) {
+        return media(screen).matches();
     }
 
     public static boolean phone() {
-        return matches("(max-width: 700px)");
+        return matches(Screen.phone());
     }
 
     public static boolean reducedMotion() {
-        return matches("(prefers-reduced-motion: reduce)");
+        return matches(Screen.calm());
     }
 
     /** Whether the page is in a background tab. */
@@ -48,9 +55,17 @@ public final class Browser {
         return Globals.getComputedStyle(element);
     }
 
-    /** Turns a list of name, value pairs into a plain object. */
-    public static JSObject object(String json) {
-        return JSON.parse(json);
+    public static void style(El element, Declaration... styles) {
+        for (Declaration style : styles) {
+            element.style().setProperty(style.name(), style.value());
+        }
+    }
+
+    /** Takes styles off again that style() has put on. */
+    public static void clear(El element, Property... properties) {
+        for (Property property : properties) {
+            element.style().removeProperty(property.toString());
+        }
     }
 
     public static void show(El element, String className, boolean on) {
@@ -61,9 +76,10 @@ public final class Browser {
         }
     }
 
-    /** Runs the callback whenever the element enters or leaves the screen. */
-    public static void watchVisibility(El element, String margin, VisibilityListener listener) {
-        JSObject options = object("{\"rootMargin\":\"" + margin + "\"}");
+    /** Runs the callback whenever the element comes within so many pixels of the screen, or leaves it. */
+    public static void watchVisibility(El element, int distance, VisibilityListener listener) {
+        WatchOptions options = JSObjects.create();
+        options.rootMargin(series(px(distance), px(0)).toString());
         new IntersectionObserver(entries ->
                 listener.changed(entries.get(entries.getLength() - 1).isIntersecting()), options).observe(element);
     }
@@ -95,7 +111,7 @@ public final class Browser {
 
     @JSClass
     private static final class IntersectionObserver implements JSObject {
-        IntersectionObserver(Listener<JSArrayReader<Entry>> listener, JSObject options) {
+        IntersectionObserver(Listener<JSArrayReader<Entry>> listener, WatchOptions options) {
         }
 
         native void observe(El element);
@@ -107,6 +123,11 @@ public final class Browser {
         }
 
         native void observe(El element);
+    }
+
+    private interface WatchOptions extends JSObject {
+        @JSProperty("rootMargin")
+        void rootMargin(String margin);
     }
 
     private interface Entry extends JSObject {

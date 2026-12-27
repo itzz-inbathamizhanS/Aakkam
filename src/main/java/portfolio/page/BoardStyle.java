@@ -1,5 +1,13 @@
 package portfolio.page;
 
+import static portfolio.css.Length.ZERO;
+import static portfolio.css.Values.*;
+
+import portfolio.css.Length;
+import portfolio.css.Value;
+import portfolio.css.Values;
+import portfolio.css.Variable;
+
 /** Turns the state of a card into styles, for the written page and for the moving one. */
 final class BoardStyle {
     // A pin's picture holds 16 frames in a grid of 4 by 4. Frame 0 is pushed into the board
@@ -8,6 +16,8 @@ final class BoardStyle {
     static final int LIFTED = COLUMNS * COLUMNS - 1;
     /** How far the pin sits above the card once out, so that the lightbox doesn't cover it. */
     static final double PIN_CLEARANCE = 20;
+    /** How far the pin is out, from 0 to 1. */
+    static final Variable PIN_LIFT = new Variable("pin-lift");
     private static final double LIFT_SCALE = .03;
 
     private BoardStyle() {
@@ -21,37 +31,39 @@ final class BoardStyle {
         return 1 + LIFT_SCALE * frame / LIFTED;
     }
 
-    static String transform(double x, double y, double angle, double scale) {
-        return "translate(" + number(x) + "px, " + number(y) + "px) rotate(" + number(angle)
-                + "deg) scale(" + number(scale) + ")";
+    static Value transform(double x, double y, double angle, double scale) {
+        return series(translate(pixels(x), pixels(y)), rotate(deg(round(angle))), scale(round(scale)));
     }
 
     /** The shadow drops away as the card lifts: larger, softer, lighter, down and to the right. */
-    static String shadow(int frame) {
+    static Value shadow(int frame) {
         double t = (double) frame / LIFTED;
-        return "0 " + number(1 + t) + "px " + number(2 + 2 * t) + "px rgb(0 0 0 / " + number(.08 - .04 * t) + "), "
-                + number(3 + 9 * t) + "px " + number(10 + 22 * t) + "px " + number(22 + 34 * t) + "px "
-                + number(-12 - 6 * t) + "px rgb(0 0 0 / " + number(.28 - .06 * t) + ")";
+        return list(
+                Values.shadow(ZERO, pixels(1 + t), pixels(2 + 2 * t), rgb(0, 0, 0, round(.08 - .04 * t))),
+                Values.shadow(pixels(3 + 9 * t), pixels(10 + 22 * t), pixels(22 + 34 * t), pixels(-12 - 6 * t),
+                        rgb(0, 0, 0, round(.28 - .06 * t))));
     }
 
     /** The background position that shows one frame of the pin. */
-    static String sprite(int frame) {
-        return number(frame % COLUMNS * 100.0 / (COLUMNS - 1)) + "% "
-                + number(frame / COLUMNS * 100.0 / (COLUMNS - 1)) + "%";
+    static Value sprite(int frame) {
+        return series(percent(round(frame % COLUMNS * 100.0 / (COLUMNS - 1))),
+                percent(round(frame / COLUMNS * 100.0 / (COLUMNS - 1))));
     }
 
-    static String pinLift(int frame) {
-        return number((double) frame / LIFTED);
+    static Value pinLift(int frame) {
+        return number(round((double) frame / LIFTED));
     }
 
-    static String pinTransform(int frame, boolean clear) {
-        return "translateY(" + number(clear ? -PIN_CLEARANCE * frame / LIFTED : 0) + "px)";
+    static Value pinTransform(int frame, boolean clear) {
+        return translateY(pixels(clear ? -PIN_CLEARANCE * frame / LIFTED : 0));
     }
 
-    /** Four decimals are finer than any screen, and whole numbers go without a point. */
-    static String number(double value) {
-        double rounded = Math.rint(value * 10000) / 10000;
-        int whole = (int) rounded;
-        return whole == rounded ? String.valueOf(whole) : String.valueOf(rounded);
+    private static Length pixels(double value) {
+        return px(round(value));
+    }
+
+    /** Four decimals are finer than any screen. */
+    static double round(double value) {
+        return Math.rint(value * 10000) / 10000;
     }
 }

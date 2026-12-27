@@ -1,15 +1,24 @@
 package portfolio.page;
 
-import org.teavm.jso.dom.css.CSSStyleDeclaration;
+import static portfolio.css.Properties.*;
+import static portfolio.css.Selector.cls;
+import static portfolio.css.Selector.tag;
+import static portfolio.css.Values.url;
+import static portfolio.html.Attributes.*;
+import static portfolio.html.Html.*;
+
 import org.teavm.jso.dom.events.Event;
 import org.teavm.jso.dom.events.EventListener;
 import portfolio.content.Exploration;
+import portfolio.css.Declaration;
+import portfolio.html.Html;
 import portfolio.web.Browser;
 import portfolio.web.El;
 
 /** One card on the page, with its movement and its pin. Styles are written only when they change. */
 final class PinboardCard {
-    private static final String NEAR_SCREEN = "600px 0px";
+    /** How close to the screen a card loads, in pixels. */
+    private static final int NEAR_SCREEN = 600;
 
     final Exploration item;
     final El element;
@@ -25,21 +34,21 @@ final class PinboardCard {
     private double drawnAngle;
     private double drawnScale = 1;
     private int drawnFrame;
-    private String drawnRise = BoardStyle.pinTransform(0, false);
+    private Declaration drawnRise = transform(BoardStyle.pinTransform(0, false));
 
     PinboardCard(Exploration item, El element, double angle, int layer) {
         this.item = item;
         this.element = element;
         this.layer = layer;
-        media = element.find(".media");
-        pinElement = element.find(".pin");
+        media = element.find(cls("media"));
+        pinElement = element.find(cls("pin"));
         body = new BoardBody(angle);
         drawnAngle = angle;
     }
 
     /** The video, or null for a card that is still or hasn't loaded. */
     BoardVideo video() {
-        El video = item.boardVideo() == null ? null : media.find("video");
+        El video = item.boardVideo() == null ? null : media.find(tag("video"));
         return video == null ? null : video.cast();
     }
 
@@ -74,13 +83,13 @@ final class PinboardCard {
         drawnY = body.y;
         drawnAngle = body.angle;
         drawnScale = scale;
-        element.style().setProperty("transform", BoardStyle.transform(drawnX, drawnY, drawnAngle, scale));
+        Browser.style(element, transform(BoardStyle.transform(drawnX, drawnY, drawnAngle, scale)));
     }
 
     void drawLayer(int layer) {
         if (layer != this.layer) {
             this.layer = layer;
-            element.style().setProperty("z-index", String.valueOf(layer));
+            Browser.style(element, zIndex(layer));
         }
     }
 
@@ -93,28 +102,27 @@ final class PinboardCard {
     }
 
     private void drawPin() {
-        CSSStyleDeclaration style = pinElement.style();
         int frame = pin.frame();
-        String rise = BoardStyle.pinTransform(frame, pin.clear());
+        Declaration rise = transform(BoardStyle.pinTransform(frame, pin.clear()));
         if (!rise.equals(drawnRise)) {
             drawnRise = rise;
-            style.setProperty("transform", rise);
+            Browser.style(pinElement, rise);
         }
         if (frame != drawnFrame) {
             drawnFrame = frame;
-            style.setProperty("--pin-lift", BoardStyle.pinLift(frame));
-            style.setProperty("background-position", BoardStyle.sprite(frame));
-            media.style().setProperty("box-shadow", BoardStyle.shadow(frame));
+            Browser.style(pinElement, BoardStyle.PIN_LIFT.is(BoardStyle.pinLift(frame)),
+                    backgroundPosition(BoardStyle.sprite(frame)));
+            Browser.style(media, boxShadow(BoardStyle.shadow(frame)));
             draw();
         }
     }
 
     private void load() {
         loaded = true;
-        pinElement.style().setProperty("background-image", "url(" + item.category().pinPicture() + ")");
+        Browser.style(pinElement, backgroundImage(url(item.category().pinPicture())));
         media.classes().add("loading");
-        media.insertHtml("beforeend", "<img class=\"poster\" src=\"" + item.poster() + "\" alt=\"\" decoding=\"async\">");
-        El poster = media.find(".poster");
+        media.addInside(img(className("poster"), src(item.poster()), alt(""), decoding("async")));
+        El poster = media.find(cls("poster"));
         EventListener<Event> ready = event -> {
             poster.classes().add("ready");
             media.classes().remove("loading");
@@ -122,8 +130,8 @@ final class PinboardCard {
         poster.addEventListener("load", ready);
         poster.addEventListener("error", ready);
         if (item.boardVideo() != null) {
-            media.insertHtml("beforeend", "<video src=\"" + item.boardVideo()
-                    + "\" autoplay muted loop playsinline aria-hidden=\"true\"></video>");
+            media.addInside(Html.video(src(item.boardVideo()),
+                    autoplay(), muted(), loop(), playsInline(), ariaHidden(true)));
             BoardVideo video = video();
             video.mute(true);
             video.addEventListener("playing", event -> video.classes().add("ready"));

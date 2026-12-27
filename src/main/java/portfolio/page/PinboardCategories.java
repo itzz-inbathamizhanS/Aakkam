@@ -1,11 +1,14 @@
 package portfolio.page;
 
+import static portfolio.css.Selector.cls;
+
 import java.util.ArrayList;
 import java.util.List;
 import org.teavm.jso.browser.Window;
 import org.teavm.jso.core.JSArrayReader;
 import org.teavm.jso.dom.events.EventListener;
 import portfolio.content.Category;
+import portfolio.css.Screen;
 import portfolio.web.Browser;
 import portfolio.web.El;
 import portfolio.web.MediaQuery;
@@ -18,14 +21,14 @@ final class PinboardCategories {
 
     private final PinboardCards cards;
     private final JSArrayReader<El> buttons;
-    private final MediaQuery hover = Browser.media("(hover: hover) and (pointer: fine)");
+    private final MediaQuery hover = Browser.media(Screen.mouse());
     private Category active;
     private Category locked;
     private int leaving;
 
     PinboardCategories(PinboardCards cards) {
         this.cards = cards;
-        buttons = cards.section.findAll(".category");
+        buttons = cards.section.findAll(cls("category"));
         for (Category category : Category.values()) {
             El button = buttons.get(category.ordinal());
             button.addEventListener("pointerenter", (EventListener<Pointer>) event -> {

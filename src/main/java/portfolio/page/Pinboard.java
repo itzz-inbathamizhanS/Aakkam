@@ -1,246 +1,227 @@
 package portfolio.page;
 
+import static portfolio.css.Keyword.*;
+import static portfolio.css.Length.ZERO;
+import static portfolio.css.PageKeyword.*;
+import static portfolio.css.Properties.*;
+import static portfolio.css.Property.*;
+import static portfolio.css.Rule.*;
+import static portfolio.css.Screen.*;
+import static portfolio.css.Selector.*;
+import static portfolio.css.Values.*;
+import static portfolio.html.Attributes.*;
+import static portfolio.html.Html.*;
+import static portfolio.page.BoardStyle.PIN_LIFT;
+import static portfolio.page.Theme.*;
+
 import java.util.List;
+import java.util.stream.IntStream;
 import org.teavm.jso.browser.Window;
 import org.teavm.jso.dom.events.EventListener;
 import org.teavm.jso.dom.events.KeyboardEvent;
 import portfolio.content.Category;
-import portfolio.content.Exploration;
 import portfolio.content.Exploration.Spot;
+import portfolio.content.Exploration;
 import portfolio.content.Explorations;
+import portfolio.css.Rule;
+import portfolio.html.Node;
 import portfolio.web.Browser;
-import portfolio.web.El;
 
 /** The "Also built" section: cards on a pinboard that can be sorted, moved around and opened. */
 public final class Pinboard {
-    public static final String CSS = """
-            .pinboard {
-                position: relative;
-                padding: 56px var(--page-gutter) 32px;
-                background: #fff;
-                overflow: clip;
-                .head {
-                    position: relative;
-                    z-index: 30;
-                    width: 440px;
-                    max-width: 100%;
-                    pointer-events: none;
-                }
-                h2 {
-                    margin-bottom: 16px;
-                    font-size: 48px;
-                    line-height: 1.2;
-                    letter-spacing: -.02em;
-                }
-                p {
-                    font-size: 16px;
-                    line-height: 1.65;
-                    letter-spacing: -.02em;
-                }
-                .category {
-                    display: inline-block;
-                    position: relative;
-                    pointer-events: auto;
-                    padding: 4px 3px;
-                    margin: -4px -3px;
-                    border: 0;
-                    border-radius: 999px;
-                    background: none;
-                    color: inherit;
-                    font: inherit;
-                    line-height: 1.2;
-                    white-space: nowrap;
-                    cursor: pointer;
-                }
-                .category-pill {
-                    display: inline-block;
-                    padding: 1px 9px 2px;
-                    border-radius: 999px;
-                    color: #fff;
-                    pointer-events: none;
-                    transform-origin: center;
-                    transition: transform 180ms var(--ease-out), opacity 180ms ease;
-                }
-                .category-pill.blue { background: #1400ff; }
-                .category-pill.orange { background: #f3742b; }
-                .category-pill.pink { background: #ec3293; }
-                .category.off .category-pill { opacity: .4; }
-                .category:focus-visible {
-                    outline: 2px solid #7950ef;
-                    outline-offset: 3px;
-                }
-                @media (hover: hover) and (pointer: fine) {
-                    .category:hover .category-pill { transform: scale(.95) rotate(-1deg); }
-                    .category:hover:active .category-pill { transform: scale(.92) rotate(-1deg); }
-                }
-                .category:active .category-pill { transform: scale(.92); }
-                @media (prefers-reduced-motion: reduce) {
-                    .category-pill { transition: opacity 180ms ease; }
-                    .category:hover .category-pill,
-                    .category:active .category-pill,
-                    .category:hover:active .category-pill { transform: none; }
-                }
-
-                /* The board starts at the top of the section so the heading sits on it,
-                   like a note pinned among the cards. */
-                .board {
-                    position: relative;
-                    height: var(--board-height);
-                    margin: -110px 0 0;
-                    padding: 0;
-                    list-style: none;
-                }
-                /* Turns around the pin, 16px below the top edge. */
-                .card {
-                    position: absolute;
-                    width: 280px;
-                    transform-origin: 50% 16px;
-                    -webkit-user-select: none;
-                    user-select: none;
-                    transition: filter 300ms ease;
-                }
-                .card.portrait { width: 170px; }
-                .card.square { width: 200px; }
-                /* Washed toward the white board rather than made see-through, so cards
-                   that overlap at the edges don't show through each other. */
-                .card.aside { filter: saturate(.3) contrast(.25) brightness(1.75) blur(1px); }
-                .media {
-                    position: relative;
-                    display: block;
-                    width: 100%;
-                    padding: 0;
-                    border: 0;
-                    border-radius: 3px;
-                    overflow: hidden;
-                    background: #f1f0f3;
-                    cursor: pointer;
-                }
-                /* A soft pulse while loading, which holds off a beat so a quick load never
-                   shows it. The poster then fades in, and the video over it once it plays. */
-                .media.loading::before {
-                    content: '';
-                    position: absolute;
-                    inset: 0;
-                    background: #e4e3e8;
-                    opacity: 0;
-                    animation: card-pulse 900ms ease-in-out 240ms infinite alternate;
-                }
-                .media .poster, .media video {
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                    pointer-events: none;
-                    opacity: 0;
-                    transition: opacity 240ms ease;
-                }
-                .media .poster {
-                    position: absolute;
-                    inset: 0;
-                }
-                .media video {
-                    display: block;
-                    position: relative;
-                }
-                .media .poster.ready, .media video.ready { opacity: 1; }
-                .held .media, .held .pin { cursor: grabbing; }
-                .viewing .media { visibility: hidden; }
-                .media:focus-visible {
-                    outline: 2px solid #7950ef;
-                    outline-offset: 3px;
-                }
-                /* The middle of the picture is the hole the needle goes into. */
-                .pin {
-                    position: absolute;
-                    left: 50%;
-                    top: 16px;
-                    width: 120px;
-                    height: 120px;
-                    margin: -60px 0 0 -60px;
-                    background-size: 400% 400%;
-                    background-repeat: no-repeat;
-                    pointer-events: none;
-                    cursor: grab;
-                }
-                /* The picture includes empty space and shadow. Only the plastic pin and about
-                   4px around it take input, and that area follows its head as the pin lifts. */
-                .pin::after {
-                    content: '';
-                    position: absolute;
-                    left: calc(41px + 3px * var(--pin-lift));
-                    top: calc(35px - 12px * var(--pin-lift));
-                    width: 34px;
-                    height: calc(36px + 9px * var(--pin-lift));
-                    border-radius: 45%;
-                    pointer-events: auto;
-                }
-
-                @media (max-width: 1100px) {
-                    .board { margin-top: 20px; }
-                    .card { width: 220px; }
-                    .card.portrait { width: 140px; }
-                    .card.square { width: 160px; }
-                }
-                @media (prefers-reduced-motion: reduce) {
-                    .media.loading::before { animation: none; }
-                }
-                /* A grid rather than columns: a pin sticks out above its card, and a column
-                   break would cut that part off and leave it at the foot of the last column. */
-                @media (max-width: 700px) {
-                    padding: 32px 24px 56px;
-                    h2 {
-                        margin-bottom: 12px;
-                        font-size: 32px;
-                    }
-                    .board {
-                        display: grid;
-                        grid-template-columns: repeat(2, minmax(0, 1fr));
-                        gap: 24px 14px;
-                        align-items: center;
-                        height: auto;
-                        margin-top: 36px;
-                    }
-                    .card, .card.portrait, .card.square {
-                        position: relative;
-                        left: auto !important;
-                        top: auto !important;
-                        width: 100%;
-                        transform: none !important;
-                    }
-                    .card.hidden { display: none; }
-                }
-            }
-            @keyframes card-pulse {
-                to { opacity: 1; }
-            }
-            """ + Lightbox.CSS;
 
     private Pinboard() {
     }
 
-    public static String html() {
+    static List<Rule> styles() {
+        return List.of(
+                rule(cls("pinboard"),
+                        position(RELATIVE),
+                        padding(px(56), PAGE_GUTTER, px(32)),
+                        background(hex(0xffffff)),
+                        overflow(CLIP),
+                        rule(cls("head"),
+                                position(RELATIVE),
+                                zIndex(30),
+                                width(px(440)),
+                                maxWidth(percent(100)),
+                                pointerEvents(NONE)),
+                        rule(tag("h2"),
+                                marginBottom(px(16)),
+                                fontSize(px(48)),
+                                lineHeight(1.2),
+                                letterSpacing(em(-.02))),
+                        rule(tag("p"), fontSize(px(16)), lineHeight(1.65), letterSpacing(em(-.02))),
+                        rule(cls("category"),
+                                display(INLINE_BLOCK),
+                                position(RELATIVE),
+                                pointerEvents(AUTO),
+                                padding(px(4), px(3)),
+                                margin(px(-4), px(-3)),
+                                border(ZERO),
+                                borderRadius(px(999)),
+                                background(NONE),
+                                color(INHERIT),
+                                font(INHERIT),
+                                lineHeight(1.2),
+                                whiteSpace(NOWRAP),
+                                cursor(POINTER)),
+                        rule(cls("category-pill"),
+                                display(INLINE_BLOCK),
+                                padding(px(1), px(9), px(2)),
+                                borderRadius(px(999)),
+                                color(hex(0xffffff)),
+                                pointerEvents(NONE),
+                                transformOrigin(CENTER),
+                                transition(change(TRANSFORM, ms(180), EASE_OUT), change(OPACITY, ms(180), EASE))),
+                        rule(cls("category-pill").and(cls("blue")), background(hex(0x1400ff))),
+                        rule(cls("category-pill").and(cls("orange")), background(hex(0xf3742b))),
+                        rule(cls("category-pill").and(cls("pink")), background(hex(0xec3293))),
+                        rule(cls("category").and(cls("off")).then(cls("category-pill")), opacity(.4)),
+                        rule(cls("category").focusVisible(),
+                                outline(px(2), SOLID, hex(0x7950ef)),
+                                outlineOffset(px(3))),
+                        media(mouse(),
+                                rule(cls("category").hover().then(cls("category-pill")),
+                                        transform(scale(.95), rotate(deg(-1)))),
+                                rule(cls("category").hover().active().then(cls("category-pill")),
+                                        transform(scale(.92), rotate(deg(-1))))),
+                        rule(cls("category").active().then(cls("category-pill")), transform(scale(.92))),
+                        media(calm(),
+                                rule(cls("category-pill"), transition(change(OPACITY, ms(180), EASE))),
+                                rule(any(
+                                                cls("category").hover().then(cls("category-pill")),
+                                                cls("category").active().then(cls("category-pill")),
+                                                cls("category").hover().active().then(cls("category-pill"))),
+                                        transform(NONE))),
+                        // The board starts at the top of the section so the heading sits on it, like a note
+                        // pinned among the cards.
+                        rule(cls("board"),
+                                position(RELATIVE),
+                                height(BOARD_HEIGHT),
+                                margin(px(-110), ZERO, ZERO),
+                                padding(ZERO),
+                                listStyle(NONE)),
+                        // Turns around the pin, 16px below the top edge.
+                        rule(cls("card"),
+                                position(ABSOLUTE),
+                                width(px(280)),
+                                transformOrigin(percent(50), px(16)),
+                                webkitUserSelect(NONE),
+                                userSelect(NONE),
+                                transition(change(FILTER, ms(300), EASE))),
+                        rule(cls("card").and(cls("portrait")), width(px(170))),
+                        rule(cls("card").and(cls("square")), width(px(200))),
+                        // Washed toward the white board rather than made see-through, so cards that overlap at
+                        // the edges don't show through each other.
+                        rule(cls("card").and(cls("aside")),
+                                filter(saturate(.3), contrast(.25), brightness(1.75), blur(px(1)))),
+                        rule(cls("media"),
+                                position(RELATIVE),
+                                display(BLOCK),
+                                width(percent(100)),
+                                padding(ZERO),
+                                border(ZERO),
+                                borderRadius(px(3)),
+                                overflow(HIDDEN),
+                                background(hex(0xf1f0f3)),
+                                cursor(POINTER)),
+                        // A soft pulse while loading, which holds off a beat so a quick load never shows it.
+                        // The poster then fades in, and the video over it once it plays.
+                        rule(cls("media").and(cls("loading")).before(),
+                                content(""),
+                                position(ABSOLUTE),
+                                inset(ZERO),
+                                background(hex(0xe4e3e8)),
+                                opacity(0),
+                                animation(named("card-pulse"), ms(900), EASE_IN_OUT, ms(240), INFINITE, ALTERNATE)),
+                        rule(any(cls("media").then(cls("poster")), cls("media").then(tag("video"))),
+                                width(percent(100)),
+                                height(percent(100)),
+                                objectFit(COVER),
+                                pointerEvents(NONE),
+                                opacity(0),
+                                transition(change(OPACITY, ms(240), EASE))),
+                        rule(cls("media").then(cls("poster")), position(ABSOLUTE), inset(ZERO)),
+                        rule(cls("media").then(tag("video")), display(BLOCK), position(RELATIVE)),
+                        rule(any(
+                                        cls("media").then(cls("poster").and(cls("ready"))),
+                                        cls("media").then(tag("video").and(cls("ready")))),
+                                opacity(1)),
+                        rule(any(cls("held").then(cls("media")), cls("held").then(cls("pin"))), cursor(GRABBING)),
+                        rule(cls("viewing").then(cls("media")), visibility(HIDDEN)),
+                        rule(cls("media").focusVisible(), outline(px(2), SOLID, hex(0x7950ef)), outlineOffset(px(3))),
+                        // The middle of the picture is the hole the needle goes into.
+                        rule(cls("pin"),
+                                position(ABSOLUTE),
+                                left(percent(50)),
+                                top(px(16)),
+                                width(px(120)),
+                                height(px(120)),
+                                margin(px(-60), ZERO, ZERO, px(-60)),
+                                backgroundSize(percent(400), percent(400)),
+                                backgroundRepeat(NO_REPEAT),
+                                pointerEvents(NONE),
+                                cursor(GRAB)),
+                        // The picture includes empty space and shadow. Only the plastic pin and about 4px
+                        // around it take input, and that area follows its head as the pin lifts.
+                        rule(cls("pin").after(),
+                                content(""),
+                                position(ABSOLUTE),
+                                left(px(41).plus(px(3).times(PIN_LIFT))),
+                                top(px(35).minus(px(12).times(PIN_LIFT))),
+                                width(px(34)),
+                                height(px(36).plus(px(9).times(PIN_LIFT))),
+                                borderRadius(percent(45)),
+                                pointerEvents(AUTO)),
+                        media(atMost(1100),
+                                rule(cls("board"), marginTop(px(20))),
+                                rule(cls("card"), width(px(220))),
+                                rule(cls("card").and(cls("portrait")), width(px(140))),
+                                rule(cls("card").and(cls("square")), width(px(160)))),
+                        media(calm(),
+                                rule(cls("media").and(cls("loading")).before(), animation(NONE))),
+                        // A grid rather than columns: a pin sticks out above its card, and a column break would
+                        // cut that part off and leave it at the foot of the last column.
+                        media(phone(),
+                                padding(px(32), px(24), px(56)),
+                                rule(tag("h2"), marginBottom(px(12)), fontSize(px(32))),
+                                rule(cls("board"),
+                                        display(GRID),
+                                        gridTemplateColumns(repeat(2, minmax(ZERO, fr(1)))),
+                                        gap(px(24), px(14)),
+                                        alignItems(CENTER),
+                                        height(AUTO),
+                                        marginTop(px(36))),
+                                rule(any(cls("card"), cls("card").and(cls("portrait")), cls("card").and(cls("square"))),
+                                        position(RELATIVE),
+                                        left(AUTO).important(),
+                                        top(AUTO).important(),
+                                        width(percent(100)),
+                                        transform(NONE).important()),
+                                rule(cls("card").and(cls("hidden")), display(NONE)))),
+                keyframesTo("card-pulse", opacity(1)));
+    }
+
+    static Node html() {
         List<Exploration> items = Explorations.ALL;
         List<Spot> spots = BoardLayout.spots(items);
-        StringBuilder board = new StringBuilder();
-        for (int i = 0; i < items.size(); i++) {
-            board.append(card(items.get(i), spots.get(i), i + 1));
-        }
-        return """
-                <section class="pinboard" aria-labelledby="explorations-title">
-                <div class="head">
-                <h2 id="explorations-title">Also built</h2>
-                <p>Outside those four, I have built for %s</p>
-                </div>
-                <ul class="board" style="--board-height: %spx">
-                %s</ul>
-                </section>
-                """.formatted(categories(), BoardStyle.number(BoardLayout.boardHeight(items, spots)), board)
-                + Lightbox.html();
+        double height = BoardStyle.round(BoardLayout.boardHeight(items, spots));
+        return group(
+                section(className("pinboard"), ariaLabelledBy("explorations-title"),
+                        div(className("head"),
+                                h2(id("explorations-title"), text("Also built")),
+                                p(text("Outside those four, I have built for "), categories())),
+                        ul(className("board"), style(BOARD_HEIGHT.is(px(height))),
+                                group(IntStream.range(0, items.size())
+                                        .mapToObj(i -> card(items.get(i), spots.get(i), i + 1))))),
+                Lightbox.html());
     }
 
     public static void start() {
-        PinboardCards cards = new PinboardCards(Browser.find(".pinboard"), Explorations.ALL);
+        PinboardCards cards = new PinboardCards(Browser.find(cls("pinboard")), Explorations.ALL);
         PinboardCategories categories = new PinboardCategories(cards);
-        Lightbox lightbox = new Lightbox(Browser.find(".lightbox"), cards, categories::stopLeaving);
+        Lightbox lightbox = new Lightbox(Browser.find(cls("lightbox")), cards, categories::stopLeaving);
         PinboardHand hand = new PinboardHand(cards, categories::picked, lightbox::open);
         for (int index = 0; index < cards.all.size(); index++) {
             cards.all.get(index).loadWhenNear();
@@ -258,24 +239,23 @@ public final class Pinboard {
         });
     }
 
-    private static String categories() {
-        StringBuilder html = new StringBuilder();
+    /** The categories as a sentence: one, two, and three. */
+    private static Node categories() {
         Category[] all = Category.values();
-        for (int i = 0; i < all.length; i++) {
-            html.append("<button type=\"button\" class=\"category\" aria-pressed=\"false\"><span class=\"category-pill ")
-                    .append(all[i].pin()).append("\">").append(all[i].label()).append("</span></button>")
-                    .append(i < all.length - 2 ? ", " : i == all.length - 2 ? ", and " : ".");
-        }
-        return html.toString();
+        return group(IntStream.range(0, all.length).mapToObj(i -> group(
+                button(type("button"), className("category"), ariaPressed(false),
+                        span(className("category-pill " + all[i].pin()), text(all[i].label()))),
+                text(i < all.length - 2 ? ", " : i == all.length - 2 ? ", and " : "."))));
     }
 
-    private static String card(Exploration item, Spot spot, int layer) {
-        return """
-                <li class="card %s" style="left: %s%%; top: %spx; z-index: %d; transform: %s">\
-                <button type="button" class="media" aria-label="View %s" style="box-shadow: %s; aspect-ratio: %d / %d"></button> \
-                <span class="pin" aria-hidden="true" style="transform: %s; --pin-lift: 0; background-position: %s"></span></li>
-                """.formatted(BoardLayout.shape(item), BoardStyle.number(spot.x()), BoardStyle.number(spot.y()), layer,
-                BoardStyle.transform(0, 0, spot.angle(), 1), Page.text(item.title()), BoardStyle.shadow(0),
-                item.width(), item.height(), BoardStyle.pinTransform(0, false), BoardStyle.sprite(0));
+    private static Node card(Exploration item, Spot spot, int layer) {
+        return li(className("card " + BoardLayout.shape(item)),
+                style(left(percent(BoardStyle.round(spot.x()))), top(px(BoardStyle.round(spot.y()))), zIndex(layer),
+                        transform(BoardStyle.transform(0, 0, spot.angle(), 1))),
+                button(type("button"), className("media"), ariaLabel("View " + item.title()),
+                        style(boxShadow(BoardStyle.shadow(0)), aspectRatio(item.width(), item.height()))),
+                span(className("pin"), ariaHidden(true),
+                        style(transform(BoardStyle.pinTransform(0, false)), PIN_LIFT.is(BoardStyle.pinLift(0)),
+                                backgroundPosition(BoardStyle.sprite(0)))));
     }
 }

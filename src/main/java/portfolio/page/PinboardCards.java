@@ -1,5 +1,7 @@
 package portfolio.page;
 
+import static portfolio.css.Selector.cls;
+
 import java.util.ArrayList;
 import java.util.List;
 import org.teavm.jso.browser.AnimationFrameCallback;
@@ -8,6 +10,7 @@ import org.teavm.jso.browser.Window;
 import org.teavm.jso.core.JSArrayReader;
 import portfolio.content.Exploration;
 import portfolio.content.Exploration.Spot;
+import portfolio.css.Screen;
 import portfolio.web.Browser;
 import portfolio.web.El;
 import portfolio.web.MediaQuery;
@@ -29,8 +32,8 @@ final class PinboardCards {
     /** Whether the lightbox is on screen, as opposed to waiting for the pin to come out. */
     boolean shown;
     boolean closing;
-    private final MediaQuery phone = Browser.media("(max-width: 700px)");
-    private final MediaQuery reduced = Browser.media("(prefers-reduced-motion: reduce)");
+    private final MediaQuery phone = Browser.media(Screen.phone());
+    private final MediaQuery reduced = Browser.media(Screen.calm());
     private final List<Integer> pile;
     private final AnimationFrameCallback tick = this::tick;
     private boolean running;
@@ -38,8 +41,8 @@ final class PinboardCards {
 
     PinboardCards(El section, List<Exploration> items) {
         this.section = section;
-        board = section.find(".board");
-        JSArrayReader<El> elements = board.findAll(".card");
+        board = section.find(cls("board"));
+        JSArrayReader<El> elements = board.findAll(cls("card"));
         List<Spot> spots = BoardLayout.spots(items);
         for (int i = 0; i < items.size(); i++) {
             all.add(new PinboardCard(items.get(i), elements.get(i), spots.get(i).angle(), i + 1));

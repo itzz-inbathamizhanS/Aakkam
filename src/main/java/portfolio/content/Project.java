@@ -13,7 +13,7 @@ public record Project(String name, String slug, String link, String date, String
     public record Picture(String file) implements Preview {
     }
 
-    /** A coloured card with a plain fact, for work without screenshots. */
-    public record Fact(String big, String small, String color) implements Preview {
+    /** A coloured card with a plain fact, for work without screenshots. The colour is 0xRRGGBB. */
+    public record Fact(String big, String small, int color) implements Preview {
     }
 }
