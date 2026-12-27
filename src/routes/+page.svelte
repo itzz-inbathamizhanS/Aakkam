@@ -12,6 +12,7 @@
   });
   import Footer from '$lib/components/Footer.svelte';
   import Badge from '$lib/components/Badge.svelte';
+  import Work from '$lib/components/Work.svelte';
   import Metatags from '$lib/components/Metatags.svelte';
   import About from '$lib/components/About.svelte';
   let aboutOpen = $state(false);
@@ -23,6 +24,7 @@
        renders after hydration. Start it now, at the same breakpoint. -->
   <link rel="preload" as="image" href={asset('/assets/badge-still.webp')} media="(min-width: 701px)" fetchpriority="high" />
 </svelte:head>
+<a class="skip" href="#work">Skip to work</a>
 <main>
   <section class="hero" aria-label="Introduction">
     <p class="intro">A 3rd-year CSE student venturing<br />into Cybersecurity. <button type="button" class="more" aria-haspopup="dialog" onclick={() => aboutOpen = true}>[more]</button></p>
@@ -47,6 +49,7 @@
       <Badge />
     {/if}
   </section>
+  <Work />
 </main>
 <div class="footer"><Footer /></div>
 <About bind:open={aboutOpen} />
