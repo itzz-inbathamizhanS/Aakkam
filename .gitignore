@@ -1,30 +1,14 @@
-node_modules
+/target
 
-# Output
-.output
-.vercel
-.netlify
-.wrangler
-.cloudflare
-/.svelte-kit
-/build
-
-# OS
+# OS and editors
 .DS_Store
 Thumbs.db
-
-# Env
-.env
-.env.*
-!.env.example
-!.env.test
-
-# Vite
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
+.idea
+.vscode
+.settings
+.project
+.classpath
+*.iml
 
 # Licensed font files, not for a public repository
-/src/lib/fonts/*.woff
-/src/lib/fonts/*.woff2
-/src/lib/fonts/*.otf
-/src/lib/fonts/*.ttf
+/static/fonts/PPKyoto*
