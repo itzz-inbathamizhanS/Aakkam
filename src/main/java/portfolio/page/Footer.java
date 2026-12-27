@@ -87,7 +87,7 @@ public final class Footer {
     /** On phones the contact lines run on as one paragraph, so there is a space after each. */
     static Node html() {
         return footer(className("footer"),
-                h2(text("If it is meant to be, "), br(), text("it will happen")),
+                h2(text("If it is meant to be, "), br(), text("it will happen 💖✨!!!")),
                 p(
                         span(className("contact-line"), text("I build security tools, most of them with my team,")),
                         text(" "),
