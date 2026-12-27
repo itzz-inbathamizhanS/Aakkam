@@ -9,18 +9,25 @@ final class Camera {
     final float[] matrix = new float[16];
     private double tangent;
     private double aspect;
+    /** The middle and half the size of the drawn piece of the view, both axes from -1 to 1. */
+    private double middleX, middleY, halfWidth = 1, halfHeight = 1;
 
-    void resize(double width, double height) {
+    /** Takes the size of the whole view and the piece of it that is drawn. */
+    void resize(double width, double height, Pane pane) {
         aspect = width / height;
         double angle = Math.toRadians(width < 700 ? 43 : 36);
         // A narrow window steps back until the straps fit.
         eye.z = width < 700 ? Math.max(13.8, 6.4 / aspect) : 13.8;
         tangent = Math.tan(angle / 2);
-        Mat4.camera(matrix, eye, angle, aspect, .1, 60);
+        halfWidth = pane.width() / width;
+        halfHeight = pane.height() / height;
+        middleX = 2 * pane.left() / width + halfWidth - 1;
+        middleY = 1 - 2 * pane.top() / height - halfHeight;
+        Mat4.crop(Mat4.camera(matrix, eye, angle, aspect, .1, 60), middleX, middleY, halfWidth, halfHeight);
     }
 
-    /** The direction from the eye through a place on the screen, both axes from -1 to 1. */
+    /** The direction from the eye through a place in the drawn piece, both axes from -1 to 1. */
     Vec3 ray(double x, double y, Vec3 out) {
-        return out.set(x * tangent * aspect, y * tangent, -1).normalize();
+        return out.set((middleX + x * halfWidth) * tangent * aspect, (middleY + y * halfHeight) * tangent, -1).normalize();
     }
 }

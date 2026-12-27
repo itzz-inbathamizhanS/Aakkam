@@ -1,5 +1,10 @@
 package portfolio.card;
 
+import static portfolio.css.PageKeyword.ABSOLUTE;
+import static portfolio.css.Properties.*;
+import static portfolio.css.Selector.cls;
+import static portfolio.css.Values.percent;
+
 import java.util.ArrayList;
 import java.util.List;
 import org.teavm.jso.browser.Window;
@@ -12,6 +17,7 @@ import portfolio.web.Browser;
 import portfolio.web.El;
 import portfolio.web.MediaQuery;
 import portfolio.web.Rect;
+import portfolio.web.VisualViewport;
 
 /** Moves the card and draws it, for as long as it can be seen. */
 final class CardScene {
@@ -19,6 +25,8 @@ final class CardScene {
     private static final double CLEAR_X = 1.47, CLEAR_Y = 2.30, CLEAR_Z = .18;
 
     private final El canvas;
+    private final El stage = Browser.find(cls("badge"));
+    private final VisualViewport seen = Browser.visualViewport();
     private final HTMLImageElement artwork;
     private final Suspension suspension = new Suspension();
     private final Camera camera = new Camera();
@@ -30,6 +38,8 @@ final class CardScene {
     private final Vec3 across = new Vec3(), local = new Vec3();
 
     private Renderer renderer;
+    private Pane pane;
+    private int settling;
     private boolean inView = true;
     private int frame = -1;
     private double lastTime;
@@ -75,9 +85,13 @@ final class CardScene {
         reducedMotion[0] = calm.matches();
         calm.addEventListener("change", event -> reducedMotion[0] = calm.matches());
         hand = new Hand(canvas, suspension, camera, reducedMotion);
-        Browser.watchSize(canvas, this::resize);
+        Browser.watchSize(stage, this::resize);
+        if (seen != null) {
+            seen.addEventListener("resize", event -> zoom());
+            seen.addEventListener("scroll", event -> zoom());
+        }
         resize();
-        Browser.watchVisibility(canvas, 0, visible -> {
+        Browser.watchVisibility(stage, 0, visible -> {
             inView = visible;
             wakeOrRest();
         });
@@ -91,6 +105,7 @@ final class CardScene {
     /** Also called when the graphics card has been reset and forgotten everything. */
     void build() {
         renderer = new Renderer(canvas.<HTMLCanvasElement>cast(), model, ribbons, artwork, suspension, camera);
+        pane = null;
         resize();
     }
 
@@ -99,22 +114,52 @@ final class CardScene {
         renderer = null;
     }
 
+    /** Fits the canvas to the stage, or to the piece of it that is seen after zooming in. */
     private void resize() {
-        Rect rect = canvas.rect();
+        Rect rect = stage.rect();
         if (rect.width() == 0 || rect.height() == 0 || renderer == null) {
             return;
         }
-        // Ordinary screens draw at 1.5 too: at 1 the thin plastic edges and the
-        // small print break up into dots.
-        double sharpness = Math.min(Math.max(Window.current().getDevicePixelRatio(), 1.5), 2);
-        int width = (int) (rect.width() * sharpness), height = (int) (rect.height() * sharpness);
+        double pixelRatio = Window.current().getDevicePixelRatio();
+        Pane wanted = Pane.whole(rect.width(), rect.height(), pixelRatio);
+        if (zoomedIn()) {
+            wanted = Pane.zoomed(rect.width(), rect.height(), pixelRatio, seen.scale(),
+                    seen.left() - rect.left(), seen.top() - rect.top(), seen.width(), seen.height());
+        }
+        if (wanted == null || wanted.equals(pane)) {
+            return;
+        }
+        pane = wanted;
+        Browser.style(canvas, position(ABSOLUTE),
+                left(percent(100 * pane.left() / rect.width())), top(percent(100 * pane.top() / rect.height())),
+                width(percent(100 * pane.width() / rect.width())),
+                height(percent(100 * pane.height() / rect.height())));
         HTMLCanvasElement element = canvas.cast();
-        element.setWidth(width);
-        element.setHeight(height);
-        renderer.resize(width, height);
-        camera.resize(rect.width(), rect.height());
+        element.setWidth(pane.pixelsAcross());
+        element.setHeight(pane.pixelsDown());
+        renderer.resize(pane.pixelsAcross(), pane.pixelsDown());
+        camera.resize(rect.width(), rect.height(), pane);
         // Changing the size empties the canvas; refill it before it is shown.
         renderer.draw();
+    }
+
+    private boolean zoomedIn() {
+        return seen != null && seen.scale() > Pane.ZOOMED;
+    }
+
+    /** Follows a zoom: at once where the card would be cut off, otherwise when the fingers rest. */
+    private void zoom() {
+        Window.clearTimeout(settling);
+        if (pane == null) {
+            return;
+        }
+        Rect rect = stage.rect();
+        if (pane.covers(rect.width(), rect.height(),
+                seen.left() - rect.left(), seen.top() - rect.top(), seen.width(), seen.height())) {
+            settling = Window.setTimeout(this::resize, 150);
+        } else {
+            resize();
+        }
     }
 
     private void wakeOrRest() {

@@ -21,6 +21,15 @@ public final class Mat4 {
                 -eye.x * f / aspect, -eye.y * f, -eye.z * a + b, eye.z);
     }
 
+    /** Makes a piece of a camera's picture fill all of it. The piece is given by its middle and half its size. */
+    public static float[] crop(float[] out, double x, double y, double halfWidth, double halfHeight) {
+        for (int i = 0; i < 16; i += 4) {
+            out[i] = (float) ((out[i] - x * out[i + 3]) / halfWidth);
+            out[i + 1] = (float) ((out[i + 1] - y * out[i + 3]) / halfHeight);
+        }
+        return out;
+    }
+
     /** What a far-away lamp at eye sees when it is turned to the origin: a box without perspective. */
     public static float[] lamp(float[] out, Vec3 eye, double left, double right, double bottom, double top,
             double near, double far) {

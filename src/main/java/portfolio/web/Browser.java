@@ -88,8 +88,18 @@ public final class Browser {
         new ResizeObserver(entries -> listener.run()).observe(element);
     }
 
+    /** What the visitor sees after zooming in with two fingers, or null in a browser that can't tell. */
+    public static VisualViewport visualViewport() {
+        return Window.current().<Zoomable>cast().visualViewport();
+    }
+
     public interface VisibilityListener {
         void changed(boolean visible);
+    }
+
+    private interface Zoomable extends JSObject {
+        @JSProperty("visualViewport")
+        VisualViewport visualViewport();
     }
 
     private interface Page extends JSObject {
