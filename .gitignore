@@ -1,5 +1,8 @@
 /target
 
+# Downloaded by Build.java
+/lib
+
 # OS and editors
 .DS_Store
 Thumbs.db
