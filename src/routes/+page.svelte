@@ -13,6 +13,7 @@
   import Footer from '$lib/components/Footer.svelte';
   import Badge from '$lib/components/Badge.svelte';
   import Work from '$lib/components/Work.svelte';
+  import Explorations from '$lib/explorations/Explorations.svelte';
   import Metatags from '$lib/components/Metatags.svelte';
   import About from '$lib/components/About.svelte';
   let aboutOpen = $state(false);
@@ -50,6 +51,7 @@
     {/if}
   </section>
   <Work />
+  <Explorations />
 </main>
 <div class="footer"><Footer /></div>
 <About bind:open={aboutOpen} />
