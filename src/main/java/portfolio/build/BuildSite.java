@@ -63,7 +63,7 @@ public final class BuildSite {
 
     /** Asks for the medium weight early, so the big name appears in the right typeface. */
     private static Node fontLinks(List<String> kyoto) {
-        return group(Stream.concat(Stream.of("besley-latin-500-normal.woff2"),
+        return group(Stream.concat(Stream.of("besley-latin-500-normal.woff2", "noto-serif-tamil-name-600.woff2"),
                         kyoto.stream().filter(name -> name.contains("Medium.")))
                 .map(name -> link(rel("preload"), as("font"),
                         type("font/" + name.substring(name.lastIndexOf('.') + 1)),
@@ -75,12 +75,13 @@ public final class BuildSite {
         for (int weight : new int[] {400, 500}) {
             rules.add(face("Besley", "besley-latin-" + weight + "-normal.woff2", weight, besleyCharacters()));
         }
+        rules.add(face("Noto Serif Tamil", "noto-serif-tamil-name-600.woff2", 600));
         for (String name : kyoto) {
             rules.add(face("Kyoto", name, name.contains("Medium") ? 500 : 400));
         }
         if (!kyoto.isEmpty()) {
             // Kyoto is narrower than Besley, so the big name can be larger.
-            rules.add(rule(tag("html").and(root()), Theme.NAME_SIZE.is(vw(14.4))));
+            rules.add(rule(tag("html").and(root()), Theme.NAME_SIZE.is(vw(13))));
         }
         return rules;
     }

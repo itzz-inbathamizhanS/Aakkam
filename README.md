@@ -61,6 +61,8 @@ The 3D card shows `static/assets/badge-artwork.png` (1800 x 2640). Its source is
 
 The site uses [Besley](https://github.com/indestructible-type/Besley), a free font, as it comes from this repository. It was designed for PP Kyoto, which is licensed and therefore not included.
 
+The Tamil letters are [Noto Serif Tamil](https://github.com/notofonts/tamil), also free. The file holds only the letters of the name இன்பத்தமிழன்.
+
 To use Kyoto, get your own copy from [Pangram Pangram](https://pangrampangram.com/products/kyoto) and put these files in `static/fonts/`. The site picks them up by itself, and Git ignores them:
 
 - `PPKyoto-Regular.woff`

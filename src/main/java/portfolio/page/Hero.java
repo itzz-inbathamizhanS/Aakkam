@@ -69,7 +69,12 @@ public final class Hero {
                                 fontSize(NAME_SIZE),
                                 lineHeight(1),
                                 letterSpacing(em(-.035)),
-                                whiteSpace(NOWRAP)),
+                                whiteSpace(NOWRAP),
+                                rule(cls("tamil"),
+                                        fontFamily(named("Noto Serif Tamil"), SERIF),
+                                        fontWeight(600),
+                                        letterSpacing(ZERO),
+                                        color(hex(0x1400ff)))),
                         // The still sits exactly where the 3D camera frames the card: its size follows the
                         // height of the screen, and it is centred across.
                         rule(cls("badge"), position(ABSOLUTE), inset(ZERO), zIndex(2), containerType(SIZE)),
@@ -156,7 +161,9 @@ public final class Hero {
                 p(className("education"),
                         text("Currently studying B.Tech CSE"), br(),
                         text("at KARE, Madurai")),
-                h1(text("Inbathamizhan")),
+                // The Tamil letter stands for the "zh" sound. Screen readers get the plain spelling.
+                h1(ariaLabel("Inbathamizhan S"),
+                        text("Inbathami"), span(className("tamil"), text("ழ")), text("an S")),
                 div(className("lanyard"),
                         picture(
                                 source(media(atLeast(701)), srcset(BLANK)),

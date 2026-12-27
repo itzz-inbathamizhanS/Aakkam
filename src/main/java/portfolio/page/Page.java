@@ -38,7 +38,7 @@ public final class Page {
                         fontSynthesis(NONE),
                         EASE_OUT.is(bezier(.23, 1, .32, 1)),
                         PAGE_GUTTER.is(clamp(px(32), vw(8), px(128))),
-                        NAME_SIZE.is(vw(13.75))),
+                        NAME_SIZE.is(vw(12.45))),
                 rule(everything(), boxSizing(BORDER_BOX)),
                 rule(tag("body"), margin(ZERO)),
                 rule(any(tag("h1"), tag("h2"), tag("p")), margin(ZERO), fontWeight(500)),
