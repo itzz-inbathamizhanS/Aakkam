@@ -81,7 +81,7 @@ public final class BuildSite {
         }
         if (!kyoto.isEmpty()) {
             // Kyoto is narrower than Besley, so the big name can be larger.
-            rules.add(rule(tag("html").and(root()), Theme.NAME_SIZE.is(vw(13))));
+            rules.add(rule(tag("html").and(root()), Theme.NAME_SIZE.is(vw(12.85))));
         }
         return rules;
     }
