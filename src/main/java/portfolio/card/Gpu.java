@@ -7,25 +7,17 @@ import org.teavm.jso.webgl.WebGLBuffer;
 import org.teavm.jso.webgl.WebGLProgram;
 import org.teavm.jso.webgl.WebGLShader;
 import org.teavm.jso.webgl.WebGLVertexArrayObject;
+import portfolio.glsl.Shader;
 
 /** Puts programs and triangles on the graphics card. */
 final class Gpu {
-    /** Without these, some phones and tablets calculate too coarsely for the reflections. */
-    private static final String START = """
-            #version 300 es
-            precision highp float;
-            precision highp int;
-            precision highp sampler2D;
-            precision highp samplerCube;
-            """;
-
     private final WebGL2RenderingContext gl;
 
     Gpu(WebGL2RenderingContext gl) {
         this.gl = gl;
     }
 
-    WebGLProgram program(String vertex, String fragment) {
+    WebGLProgram program(Shader vertex, Shader fragment) {
         WebGLProgram program = gl.createProgram();
         gl.attachShader(program, shader(gl.VERTEX_SHADER, vertex));
         gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fragment));
@@ -36,9 +28,9 @@ final class Gpu {
         return program;
     }
 
-    private WebGLShader shader(int type, String source) {
+    private WebGLShader shader(int type, Shader source) {
         WebGLShader shader = gl.createShader(type);
-        gl.shaderSource(shader, START + source);
+        gl.shaderSource(shader, source.text());
         gl.compileShader(shader);
         if (!gl.getShaderParameterb(shader, gl.COMPILE_STATUS)) {
             throw new IllegalStateException("Shader: " + gl.getShaderInfoLog(shader));

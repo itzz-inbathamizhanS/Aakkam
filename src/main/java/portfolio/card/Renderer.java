@@ -10,6 +10,7 @@ import org.teavm.jso.webgl.WebGLFramebuffer;
 import org.teavm.jso.webgl.WebGLProgram;
 import org.teavm.jso.webgl.WebGLTexture;
 import org.teavm.jso.webgl.WebGLUniformLocation;
+import portfolio.glsl.Shader;
 import portfolio.math.Mat4;
 import portfolio.math.Quat;
 import portfolio.math.Vec3;
@@ -50,8 +51,8 @@ final class Renderer {
         final WebGLProgram program;
         final WebGLUniformLocation body, camera;
 
-        Program(Gpu gpu, String fragment) {
-            program = gpu.program(Shaders.VERTEX, fragment);
+        Program(Gpu gpu, Shader fragment) {
+            program = gpu.program(new Shaders.Corners(), fragment);
             body = at("body");
             camera = at("camera");
         }
@@ -87,10 +88,10 @@ final class Renderer {
         }
         Gpu gpu = new Gpu(gl);
         surroundings = new Surroundings(gl, gpu);
-        surface = new Program(gpu, Shaders.SURFACE);
-        picture = new Program(gpu, Shaders.PICTURE);
-        depth = new Program(gpu, Shaders.DEPTH);
-        shadow = new Program(gpu, Shaders.SHADOW);
+        surface = new Program(gpu, new Shaders.Surface());
+        picture = new Program(gpu, new Shaders.Print());
+        depth = new Program(gpu, new Shaders.Depth());
+        shadow = new Program(gpu, new Shaders.Shadow());
         tint = surface.at("tint");
         metal = surface.at("metal");
         roughness = surface.at("roughness");

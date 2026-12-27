@@ -49,8 +49,7 @@ final class Surroundings {
         gl.disable(gl.BLEND);
 
         WebGLTexture room = cube();
-        WebGLProgram draw = gpu.program(Shaders.FULL_SCREEN,
-                Shaders.ROOM.replace("BOXES", Integer.toString(BOXES.length)));
+        WebGLProgram draw = gpu.program(new RoomShaders.FullScreen(), new RoomShaders.Room(BOXES.length));
         gl.useProgram(draw);
         float[] boxes = new float[BOXES.length * 8], turns = new float[BOXES.length];
         for (int i = 0; i < BOXES.length; i++) {
@@ -69,7 +68,7 @@ final class Surroundings {
         gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
 
         result = cube();
-        WebGLProgram blur = gpu.program(Shaders.FULL_SCREEN, Shaders.BLUR);
+        WebGLProgram blur = gpu.program(new RoomShaders.FullScreen(), new RoomShaders.Blur());
         gl.useProgram(blur);
         gl.uniform1f(gl.getUniformLocation(blur, "roomSize"), SIZE);
         for (int level = 0; level <= BLURRIEST; level++) {
@@ -78,7 +77,7 @@ final class Surroundings {
             sides(blur, result, level);
         }
         reflectance = gl.createTexture();
-        WebGLProgram measure = gpu.program(Shaders.FULL_SCREEN, Shaders.REFLECTANCE);
+        WebGLProgram measure = gpu.program(new RoomShaders.FullScreen(), new RoomShaders.Reflectance());
         measureReflectance(measure);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.deleteFramebuffer(frame);
