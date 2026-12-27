@@ -1,9 +1,12 @@
 # Other people's work in this project
 
 - **Page design, 3D ID card and pinboard:** Sam Cheng (samfcheng.com), used with his permission.
-- **three.js:** the light and colour formulas in `Shaders.java`, the studio room in `Surroundings.java`, and the way wires and curves are built follow three.js. The library itself is not used.
+- **three.js:** the light and colour formulas in `Shaders.java` and `RoomShaders.java`, the studio room in `Surroundings.java`, and the way wires and curves are built follow three.js. The library itself is not used.
 - **Besley font:** SIL Open Font License, see `static/fonts/Besley-LICENSE.txt`.
 - **TeaVM:** compiles the Java for the browser, and parts of its Java library end up in the compiled page. Apache License 2.0, https://teavm.org
+- **JUnit:** runs the tests and is not part of the site. Eclipse Public License 2.0, https://junit.org
+
+`Build.java` downloads TeaVM, the libraries TeaVM needs and JUnit from Maven Central. They are not in this repository.
 
 ## three.js licence
 

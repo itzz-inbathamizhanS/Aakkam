@@ -8,19 +8,24 @@ The page design, the 3D ID card and the pinboard are Sam Cheng's work (samfcheng
 
 ## Run it on your computer
 
-Install a [JDK](https://adoptium.net), version 17 or newer, and [Maven](https://maven.apache.org/download.cgi).
+Install a [JDK](https://adoptium.net), version 17 or newer. Nothing else is needed.
 
-**Windows:** double-click `start.bat`. Your browser opens the site by itself.
-
-**Any computer:** open a terminal in this folder, then:
+Open a terminal in this folder (on Windows: right-click the folder, "Open in Terminal"), then:
 
 ```sh
-mvn process-classes exec:java@serve
+java Build.java
 ```
 
-After a change, stop it with Ctrl+C and run it again.
+Your browser opens the site by itself. The first time needs the internet and takes a little longer, because `Build.java` downloads its tools into `lib/`. After a change, stop it with Ctrl+C and run it again.
 
-`mvn package` runs the tests and writes the finished site to `target/site/`. Those are plain files, so any host can serve them. After removing a picture or a font, use `mvn clean package`.
+| Command | What it does |
+| --- | --- |
+| `java Build.java` | Builds the site and opens it in the browser |
+| `java Build.java site` | Runs the tests and writes the finished site to `target/site/` |
+| `java Build.java test` | Runs the tests |
+| `java Build.java print` | Writes the design of the ID card (see below) |
+
+The finished site is plain files, so any host can serve them.
 
 ## Where things are
 
@@ -42,17 +47,15 @@ Each part of the page is one Java class that holds its words, its styles and its
 
 A pinboard card can play a clip: put the video in `static/explorations/` and add `.withVideos("explorations/small.mp4", "explorations/large.mp4")` to its card.
 
-## What isn't Java
+## What the build writes
 
-Browsers only read HTML, CSS, JavaScript and, for graphics, GLSL. So:
+All the source is Java. Styles, page structure and the graphics card's programs are Java calls too, made with the small packages `css`, `html` and `glsl` in `src/main/java/portfolio/`. The build is Java as well: `Build.java`.
 
-- `target/site/index.html` and `portfolio.js` are made by the build. Never edit them.
-- Styles (CSS), page structure (HTML) and the graphics card's programs (GLSL) are text inside the Java classes.
-- `start.bat` and `pom.xml` start and describe the build.
+Browsers only read HTML, CSS, JavaScript and, for graphics, GLSL. So the build writes `target/site/index.html` and `portfolio.js` from the Java. Never edit those two; the next build replaces them.
 
 ## The print on the ID card
 
-The 3D card shows `static/assets/badge-artwork.png` (1800 x 2640). Its source is `build/CardPrint.java`: change the words there, run `mvn compile exec:java@print`, open the `card-print.html` it writes and save a picture of it. `badge-still.webp` (shown while the 3D card loads) and `badge-lanyard.webp` (shown on phones) are pictures of the finished card, so they need to be made again when the print changes.
+The 3D card shows `static/assets/badge-artwork.png` (1800 x 2640). Its source is `build/CardPrint.java`: change the words there, run `java Build.java print`, open the `target/card-print.html` it writes and save a picture of it. `badge-still.webp` (shown while the 3D card loads) and `badge-lanyard.webp` (shown on phones) are pictures of the finished card, so they need to be made again when the print changes.
 
 ## Fonts
 
