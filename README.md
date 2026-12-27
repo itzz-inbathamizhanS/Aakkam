@@ -64,8 +64,7 @@ The site uses [Besley](https://github.com/indestructible-type/Besley), a free fo
 To use Kyoto, get your own copy from [Pangram Pangram](https://pangrampangram.com/products/kyoto) and put these files in `static/fonts/`. The site picks them up by itself, and Git ignores them:
 
 - `PPKyoto-Regular.woff`
-- `PPKyoto-RegularItalic.woff`
+- `PPKyoto-RegularItalic.woff` (only for the print on the ID card)
 - `PPKyoto-Medium.woff`
-- `PPKyoto-MediumItalic.woff`
 
 Other people's work is listed in [THIRD-PARTY.md](THIRD-PARTY.md).

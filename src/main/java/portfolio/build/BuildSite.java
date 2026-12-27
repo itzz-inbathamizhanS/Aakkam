@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import portfolio.css.Declaration;
-import portfolio.css.PageKeyword;
 import portfolio.css.Rule;
 import portfolio.html.Node;
 import portfolio.page.Page;
@@ -56,7 +55,7 @@ public final class BuildSite {
     private static List<String> kyotoFiles(Path fonts) throws IOException {
         try (Stream<Path> files = Files.list(fonts)) {
             return files.map(file -> file.getFileName().toString())
-                    .filter(name -> name.matches("PPKyoto-.*\\.woff"))
+                    .filter(name -> name.matches("PPKyoto-(Regular|Medium)\\.woff"))
                     .sorted()
                     .toList();
         }
@@ -74,14 +73,10 @@ public final class BuildSite {
     private static List<Rule> fontStyles(List<String> kyoto) {
         List<Rule> rules = new ArrayList<>();
         for (int weight : new int[] {400, 500}) {
-            for (PageKeyword style : new PageKeyword[] {NORMAL, ITALIC}) {
-                rules.add(face("Besley", "besley-latin-" + weight + "-" + style + ".woff2", style, weight,
-                        besleyCharacters()));
-            }
+            rules.add(face("Besley", "besley-latin-" + weight + "-normal.woff2", weight, besleyCharacters()));
         }
         for (String name : kyoto) {
-            rules.add(face("Kyoto", name, name.contains("Italic") ? ITALIC : NORMAL,
-                    name.contains("Medium") ? 500 : 400));
+            rules.add(face("Kyoto", name, name.contains("Medium") ? 500 : 400));
         }
         if (!kyoto.isEmpty()) {
             // Kyoto is narrower than Besley, so the big name can be larger.
@@ -101,11 +96,11 @@ public final class BuildSite {
                 character(0x2212), character(0x2215));
     }
 
-    private static Rule face(String family, String file, PageKeyword style, int weight, Declaration... more) {
+    private static Rule face(String family, String file, int weight, Declaration... more) {
         Stream<Declaration> all = Stream.concat(Stream.of(
                 fontFamily(named(family)),
                 src(url("fonts/" + file), format(file.substring(file.lastIndexOf('.') + 1))),
-                fontStyle(style),
+                fontStyle(NORMAL),
                 fontWeight(weight),
                 fontDisplay(SWAP)), Stream.of(more));
         return fontFace(all.toArray(Declaration[]::new));

@@ -37,8 +37,6 @@ public interface El extends EventTarget {
 
     void removeAttribute(String name);
 
-    String getAttribute(String name);
-
     @JSMethod("insertAdjacentHTML")
     void insertHtml(String place, String html);
 
