@@ -5,4 +5,4 @@
 @import '@fontsource/besley/latin-400-italic.css';
 @import '@fontsource/besley/latin-500-italic.css';
 :root{font-family:Kyoto,Besley,Georgia,serif;font-weight:500;color:#080808;background:#fafafa;font-synthesis:none;--ease-out:cubic-bezier(.23,1,.32,1);--page-gutter:clamp(32px,8vw,128px);--name-size:13.75vw}
-*{box-sizing:border-box}body{margin:0}h1,h2,p{margin:0;font-weight:500}a{color:inherit;text-decoration:none}button{font:inherit}a:focus-visible{outline:2px solid #7950ef;outline-offset:8px}html{scroll-behavior:auto}
+*{box-sizing:border-box}body{margin:0}h1,h2,p{margin:0;font-weight:500}a{color:inherit;text-decoration:none}button{font:inherit}::selection{background:var(--selection,#dcd1ff)}a:focus-visible{outline:2px solid #7950ef;outline-offset:8px}html{scroll-behavior:auto}
