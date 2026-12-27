@@ -1,5 +1,7 @@
 <script>
   import { onMount } from 'svelte';
+  import { asset } from '$app/paths';
+  import { sway } from '$lib/sway.js';
   let mobile = $state(true);
   onMount(() => {
     const breakpoint = matchMedia('(max-width: 700px)');
@@ -9,22 +11,40 @@
     return () => breakpoint.removeEventListener('change', resize);
   });
   import Footer from '$lib/components/Footer.svelte';
+  import Badge from '$lib/components/Badge.svelte';
   import Metatags from '$lib/components/Metatags.svelte';
   import About from '$lib/components/About.svelte';
   let aboutOpen = $state(false);
 </script>
 
 <Metatags description="A 3rd-year CSE student venturing into Cybersecurity with a growing technisoul." />
+<svelte:head>
+  <!-- The server can't tell which badge a screen needs, and the desktop one only
+       renders after hydration. Start it now, at the same breakpoint. -->
+  <link rel="preload" as="image" href={asset('/assets/badge-still.webp')} media="(min-width: 701px)" fetchpriority="high" />
+</svelte:head>
 <main>
   <section class="hero" aria-label="Introduction">
     <p class="intro">A 3rd-year CSE student venturing<br />into Cybersecurity. <button type="button" class="more" aria-haspopup="dialog" onclick={() => aboutOpen = true}>[more]</button></p>
     <p class="education">Currently studying B.Tech CSE<br />at KARE, Madurai</p>
     <h1>Inbathamizhan</h1>
     {#if mobile}
+      <!-- On phones the badge hangs from the top edge on its strap, as if worn.
+           It carries the name, so the copy below it stays quiet.
+           The server renders this branch for every screen, so the blank source
+           stops desktops downloading a badge they replace on hydration. -->
+      <div class="lanyard">
+        <picture>
+          <source media="(min-width: 701px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+          <img use:sway={{ stiffness: 30, scroll: .12, tap: 14 }} src={asset('/assets/badge-lanyard.webp')} alt="Inbathamizhan S, ID badge on a lanyard" width="900" height="1997" fetchpriority="high" />
+        </picture>
+      </div>
       <div class="lanyard-copy">
         <p class="lead">A CSE student venturing into Cybersecurity.</p>
         <p class="meta">Currently studying B.Tech CSE, 3rd year, at KARE, Madurai. <button type="button" class="more" aria-haspopup="dialog" onclick={() => aboutOpen = true}>[more]</button></p>
       </div>
+    {:else}
+      <Badge />
     {/if}
   </section>
 </main>
