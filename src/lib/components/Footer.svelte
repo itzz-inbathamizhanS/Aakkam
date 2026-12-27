@@ -16,7 +16,7 @@
      preserve the existing paragraph spacing and intentional line breaks. */
   .social{display:inline-block;position:relative;padding:4px 3px;margin:-4px -3px;line-height:1.2;text-decoration:none;border-radius:999px;white-space:nowrap}
   .social-pill{display:inline-block;padding:1px 9px 2px;border-radius:999px;color:#fff;pointer-events:none;transform-origin:center;transition:transform 180ms var(--ease-out),opacity 180ms ease}
-  .social-pill{background:#080808}
+  .linkedin{background:#1400ff}.github{background:#000}.email{background:#f3742b}
   .social:focus-visible{outline-offset:3px}
   @media(hover:hover) and (pointer:fine){.social:hover .social-pill{transform:scale(.95) rotate(-1deg);opacity:.85}}
   @media(prefers-reduced-motion:reduce){.social-pill{transition:opacity 180ms ease}.social:hover .social-pill{transform:none}}
