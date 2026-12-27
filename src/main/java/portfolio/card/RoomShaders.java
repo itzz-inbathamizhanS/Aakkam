@@ -17,7 +17,7 @@ import portfolio.glsl.V4;
  * The programs that prepare the card's surroundings, once, before anything is
  * shown.
  *
- * The light formulas follow three.js (MIT licence, see THIRD-PARTY.md), which
+ * The light formulas follow three.js (licence in Shaders.java), which
  * the card's materials were first tuned with.
  */
 final class RoomShaders {

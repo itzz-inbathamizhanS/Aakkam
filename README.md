@@ -66,5 +66,3 @@ To use Kyoto, get your own copy from [Pangram Pangram](https://pangrampangram.co
 - `PPKyoto-Regular.woff`
 - `PPKyoto-RegularItalic.woff` (only for the print on the ID card)
 - `PPKyoto-Medium.woff`
-
-Other people's work is listed in [THIRD-PARTY.md](THIRD-PARTY.md).
